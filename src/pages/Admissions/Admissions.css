@@ -31,7 +31,8 @@
 .admission-prospectus__viewer summary::-webkit-details-marker { display: none; }
 .admission-prospectus__viewer summary strong { display: block; font-size: 20px; }
 .admission-prospectus__viewer summary small { display: block; margin-top: 8px; color: var(--color-text); }
-.admission-prospectus__toggle { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #a9d2df; border-radius: 50%; color: var(--color-action); font-size: 21px; transition: transform .2s ease; }
+.admission-prospectus__toggle { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #a9d2df; border-radius: 50%; color: var(--color-action); transition: transform .2s ease; }
+.admission-prospectus__toggle svg { width: 18px; height: 18px; }
 .admission-prospectus__viewer[open] .admission-prospectus__toggle { transform: rotate(180deg); }
 .admission-prospectus__content { padding: 0 16px 16px; border-top: 1px solid #cde3eb; }
 .admission-prospectus__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px; color: var(--color-action); font-size: 12px; }

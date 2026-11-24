@@ -20,23 +20,21 @@ export const declarationDocuments = [
     "fileName": "Schoolis_runningin_asingleshift.pdf",
     "fileUrl": "/CBSE%20files/declarations/Schoolis_runningin_asingleshift.pdf",
     "downloadName": "Schoolis_runningin_asingleshift.pdf",
-    "fileSize": "565 KB",
-    "description": "Declaration dated 1 June 2025 that the Vidyalaya functions in one shift, from 08:30 AM to 03:00 PM.",
-    "sourceUrl": "https://chinmayavidyalaya.org/assets/img/pdf/Schoolis_runningin_asingleshift.pdf",
-    "sha256": "d56148392c4d69e969676d80ff80b3dba5904696c9783dd4b4abbde098d10c6f"
+    "fileSize": "422 KB",
+    "description": "Declaration that the Vidyalaya functions in one shift, from 08:30 AM to 03:00 PM.",
+    "sha256": "6afe5f22b3fdd2a89effc3a6078d6a4a530c27f818c029b1b40f54671dfb0f62"
   },
   {
-    "id": "text-books-2025-2026",
+    "id": "text-books-2026-2027",
     "number": 3,
-    "title": "List of Text Books 2025–2026",
+    "title": "List of Text Books 2026–2027",
     "category": "Text Books",
-    "fileName": "List-of-Text-Books-2025-2026.pdf",
-    "fileUrl": "/CBSE%20files/declarations/List-of-Text-Books-2025-2026.pdf",
-    "downloadName": "List-of-Text-Books-2025-2026.pdf",
-    "fileSize": "2.35 MB",
-    "description": "The school’s subject-wise textbook list for Classes I–XII for the academic year 2025–2026.",
-    "sourceUrl": "https://chinmayavidyalaya.org/assets/img/pdf/List-of-Text-Books-2025-2026.pdf",
-    "sha256": "cfae6094d88cb2947207d67fc1017d0cf5cff030f0d5c67b313df3cb5e78c685"
+    "fileName": "List-of-Text-Books-2026-2027.pdf",
+    "fileUrl": "/CBSE%20files/declarations/List-of-Text-Books-2026-2027.pdf",
+    "downloadName": "List-of-Text-Books-2026-2027.pdf",
+    "fileSize": "1.08 MB",
+    "description": "The school’s subject-wise textbook list for Classes I–XII for the academic year 2026–2027.",
+    "sha256": "b9ac1451eeb7cf29056cc5344dd8ae1ae06b03ae9cdec0b9f4483e1675c50817"
   },
   {
     "id": "no-animals-practicals",
@@ -46,9 +44,8 @@ export const declarationDocuments = [
     "fileName": "Declaration-No-Animal-used-Practical-Purposes.pdf",
     "fileUrl": "/CBSE%20files/declarations/Declaration-No-Animal-used-Practical-Purposes.pdf",
     "downloadName": "Declaration-No-Animal-used-Practical-Purposes.pdf",
-    "fileSize": "565 KB",
-    "description": "Declaration dated 1 June 2025 that no animal is used for science practical purposes, with reference to CBSE Circular No. 03/2013.",
-    "sourceUrl": "https://chinmayavidyalaya.org/assets/img/pdf/Declaration-No-Animal-used-Practical-Purposes.pdf",
-    "sha256": "af0ac6c006b7922e1a4797f05889a4359e031294f27acd0bfebf196a15634261"
+    "fileSize": "412 KB",
+    "description": "Declaration that no animal is used for science practical purposes, with reference to CBSE Circular No. 03/2013.",
+    "sha256": "84db10db9e58ac44b74e79bef594a034c743a0c57408c09f06ed584046801c18"
   }
 ];

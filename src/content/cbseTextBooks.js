@@ -1,7 +1,6 @@
 import { declarationDocuments } from './cbseDeclarations';
 
-// The newly supplied textbook PDF is byte-identical to this verified original.
-export const textBookDocuments = [declarationDocuments.find(doc => doc.id === 'text-books-2025-2026')];
+export const textBookDocuments = [declarationDocuments.find(doc => doc.id === 'text-books-2026-2027')];
 export const cbseCurriculum = {
   title: 'CBSE Curriculum',
   academicYear: '2023–24',

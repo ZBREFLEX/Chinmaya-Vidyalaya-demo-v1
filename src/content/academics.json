@@ -1624,6 +1624,54 @@
         "file": "RESULTS ARCHIVE.pdf",
         "page": 7
       }
+    },
+    {
+      "id": "class-x-032",
+      "category": "class-x",
+      "year": "2025-2026",
+      "sourceYear": "2025-2026",
+      "name": "ASHLIN GREGORY CHERUVATHOOR",
+      "percentage": "99.4",
+      "source": {
+        "file": "RESULT ARCHIVE.docx",
+        "page": 1
+      }
+    },
+    {
+      "id": "science-066",
+      "category": "science",
+      "year": "2025-2026",
+      "sourceYear": "2025-2026",
+      "name": "DEV NARAYAN MENON",
+      "percentage": "94.8",
+      "source": {
+        "file": "RESULT ARCHIVE.docx",
+        "page": 1
+      }
+    },
+    {
+      "id": "commerce-094",
+      "category": "commerce",
+      "year": "2025-2026",
+      "sourceYear": "2025-2026",
+      "name": "LAKSHMIKURUP P",
+      "percentage": "96.6",
+      "source": {
+        "file": "RESULT ARCHIVE.docx",
+        "page": 1
+      }
+    },
+    {
+      "id": "humanities-096",
+      "category": "humanities",
+      "year": "2025-2026",
+      "sourceYear": "2025-2026",
+      "name": "SUMAN NAZREEN SERIN",
+      "percentage": "92.6",
+      "source": {
+        "file": "RESULT ARCHIVE.docx",
+        "page": 1
+      }
     }
   ],
   "resources": [

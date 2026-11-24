@@ -100,7 +100,7 @@ export default function MandatoryDisclosure({ section = 'disclosure' }) {
               {isTextBooks ? <>Text Books & <em>Curriculum.</em></> : isDeclaration ? <>School <em>Declarations.</em></> : isAccreditation ? <>CBSE <em>Accreditation.</em></> : isAffiliation ? <>CBSE <em>Affiliation.</em></> : <>Mandatory <em>Public Disclosure.</em></>}
             </h1>
             <p className="cbse-hero__lead">
-              {isTextBooks ? 'Browse the school’s textbook list for the academic year 2025–2026, or visit the CBSE Academic website for the linked curriculum. View the original book list below or download a copy.' : isDeclaration ? 'Read the school’s declarations on homework, single-shift operation and science practicals, alongside the textbook list for 2025–2026. Select a document to view the original signed copy or download it.' : isAccreditation ? 'Browse school information and staff records, including non-teaching staff and primary and nursery teaching staff lists for 2025–2026. Select a document below to read it or download a copy.' : isAffiliation ? 'Browse our affiliation supporting documents, governing body record, textbook list, land document, affidavits and sample transfer certificate. Select a document below to read it or download a copy.' : <>In accordance with the directives of the Central Board of Secondary Education (CBSE),
+              {isTextBooks ? 'Browse the school’s textbook list for the academic year 2026–2027, or visit the CBSE Academic website for the linked curriculum. View the book list below or download a copy.' : isDeclaration ? 'Read the school’s declarations on homework, single-shift operation and science practicals, alongside the textbook list for 2026–2027. Select a document to view the original signed copy or download it.' : isAccreditation ? 'Browse school information and staff records, including non-teaching staff and primary and nursery teaching staff lists for 2025–2026. Select a document below to read it or download a copy.' : isAffiliation ? 'Browse our affiliation supporting documents, governing body record, textbook list, land document, affidavits and sample transfer certificate. Select a document below to read it or download a copy.' : <>In accordance with the directives of the Central Board of Secondary Education (CBSE),
               Chinmaya Vidyalaya Kolazhy maintains complete transparency by making all statutory certificates,
               affiliation orders, safety reports, academic calendars, and governance records publicly available.</>}
             </p>
@@ -263,14 +263,14 @@ export default function MandatoryDisclosure({ section = 'disclosure' }) {
           <div className="cbse-notice__content">
             <h3>Authenticity & Office Verification</h3>
             <p>
-              {isTextBooks ? 'The textbook PDF is the school’s supplied 2025–2026 list. Curriculum resources open on the official CBSE Academic website.' : isDeclaration ? 'The PDFs on this page are the supplied signed school declarations and textbook list. Please contact the school office for enquiries or verification.' : <>All certificates and records displayed on this page are authentic digital copies of the original documents issued by the
+              {isTextBooks ? 'The textbook PDF is the school’s supplied 2026–2027 list. Curriculum resources open on the official CBSE Academic website.' : isDeclaration ? 'The PDFs on this page are the supplied school declarations and textbook list. Please contact the school office for enquiries or verification.' : <>All certificates and records displayed on this page are authentic digital copies of the original documents issued by the
               respective Government departments, educational authorities, and statutory bodies. Original physical records are available
               for inspection at the Vidyalaya Administrative Office during regular school hours.</>}
             </p>
             <p className="cbse-notice__contact">
               For compliance enquiries or official verification requests, please write to{' '}
               <a href="mailto:chinvidhya@gmail.com">chinvidhya@gmail.com</a> or contact the office at{' '}
-              <a href={isDeclaration || isTextBooks ? `tel:${schoolPhone.replace(/[^+\d]/g, '')}` : 'tel:0487220439'}>{isDeclaration || isTextBooks ? schoolPhone : '0487 2381270'}</a>.
+              <a href={isDeclaration || isTextBooks ? `tel:${schoolPhone.replace(/[^+\d]/g, '')}` : 'tel: 0487 2381270'}>{isDeclaration || isTextBooks ? schoolPhone : '0487 2381270'}</a>.
             </p>
           </div>
         </section>

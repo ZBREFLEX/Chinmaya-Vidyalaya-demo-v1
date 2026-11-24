@@ -11,15 +11,15 @@ export const affiliationDocuments = [
         "description":  "Sample Transfer Certificate Format"
     },
     {
-        "id":  "text-books-2025-2026",
+        "id":  "text-books-2026-2027",
         "number":  2,
-        "title":  "List of Text Books 2025–2026",
+        "title":  "List of Text Books 2026–2027",
         "category":  "Academics",
-        "fileName":  "List-of-Text-Books-2025-2026.pdf",
-        "fileUrl":  "/CBSE%20files/affiliation/List-of-Text-Books-2025-2026.pdf",
-        "downloadName":  "List-of-Text-Books-2025-2026.pdf",
-        "fileSize":  "2.35 MB",
-        "description":  "List of Text Books 2025–2026"
+        "fileName":  "List-of-Text-Books-2026-2027.pdf",
+        "fileUrl":  "/CBSE%20files/affiliation/List-of-Text-Books-2026-2027.pdf",
+        "downloadName":  "List-of-Text-Books-2026-2027.pdf",
+        "fileSize":  "1.08 MB",
+        "description":  "List of Text Books 2026–2027"
     },
     {
         "id":  "governing-body",
