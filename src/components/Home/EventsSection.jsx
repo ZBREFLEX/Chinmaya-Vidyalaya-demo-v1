@@ -1,17 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { EVENTS_SECTION_ENABLED, HOME_EVENTS } from "../../config/events";
-import logo from "../../assets/images/chinmaya-logo.jpg";
-import "./EventsSection.css";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EVENTS_SECTION_ENABLED, HOME_EVENTS } from '../../config/events';
+import './EventsSection.css';
 
-// Slow, steady planetary angular speed (radians per second)
-const ORBIT_SPEED_RAD_PER_SEC = 0.14;
+const REGISTRATION_URL = '';
 
-function isYouTubeUrl(url = "") {
+function isYouTubeUrl(url = '') {
   return /youtube\.com\/embed|youtu\.be|youtube\.com\/watch/.test(url);
 }
 
-function getYouTubeEmbedUrl(url = "") {
-  if (url.includes("youtube.com/embed/")) return url;
+function getYouTubeEmbedUrl(url = '') {
+  if (url.includes('youtube.com/embed/')) return url;
   const watchMatch = url.match(/[?&]v=([^&]+)/);
   if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
   const shortMatch = url.match(/youtu\.be\/([^?&]+)/);
@@ -20,11 +18,9 @@ function getYouTubeEmbedUrl(url = "") {
 }
 
 function EventMedia({ item, expanded = false }) {
-  if (item.mediaType === "image" && item.mediaUrl) {
+  if (item.mediaType === 'image' && item.mediaUrl) {
     return (
-      <div
-        className={`event-card__media${expanded ? " event-card__media--expanded" : ""}`}
-      >
+      <div className={`event-track-card__media${expanded ? ' event-track-card__media--expanded' : ''}`}>
         <img
           src={item.mediaUrl}
           alt={item.mediaAlt || item.title}
@@ -34,11 +30,9 @@ function EventMedia({ item, expanded = false }) {
     );
   }
 
-  if (item.mediaType === "video" && item.mediaUrl) {
+  if (item.mediaType === 'video' && item.mediaUrl) {
     return (
-      <div
-        className={`event-card__media event-card__media--video${expanded ? " event-card__media--expanded" : ""}`}
-      >
+      <div className={`event-track-card__media event-track-card__media--video${expanded ? ' event-track-card__media--expanded' : ''}`}>
         {isYouTubeUrl(item.mediaUrl) ? (
           <iframe
             src={getYouTubeEmbedUrl(item.mediaUrl)}
@@ -66,396 +60,284 @@ function EventMedia({ item, expanded = false }) {
 export default function EventsSection() {
   const publishedEvents = useMemo(
     () =>
-      HOME_EVENTS.filter((item) => item.published !== false).sort(
-        (a, b) => (a.order ?? 999) - (b.order ?? 999),
-      ),
-    [],
+      HOME_EVENTS.filter(
+        (item) => item.published === true && item.enabled !== false
+      ).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)),
+    []
   );
 
-  const [orbitAngle, setOrbitAngle] = useState(0);
-  const [mobileIndex, setMobileIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [expandedEventId, setExpandedEventId] = useState(null);
-  const touchStartX = useRef(null);
-  const dragStartXRef = useRef(null);
-  const dragStartAngleRef = useRef(0);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [expandedEvent, setExpandedEvent] = useState(null);
+  const marqueeRef = useRef(null);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
   const dragMovedRef = useRef(false);
-  const lastFrameTimeRef = useRef(null);
-  const animFrameRef = useRef(null);
-
-  const total = publishedEvents.length;
-  const expandedEvent = useMemo(
-    () => publishedEvents.find((item) => item.id === expandedEventId) || null,
-    [publishedEvents, expandedEventId],
-  );
 
   useEffect(() => {
+    const marquee = marqueeRef.current;
     if (
-      !EVENTS_SECTION_ENABLED ||
-      total <= 1 ||
-      isPaused ||
-      isDragging ||
-      expandedEventId
-    ) {
-      lastFrameTimeRef.current = null;
-      return undefined;
-    }
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      return undefined;
-    }
-
-    const tick = (now) => {
-      if (lastFrameTimeRef.current !== null) {
-        const dt = Math.min((now - lastFrameTimeRef.current) / 1000, 0.1);
-        setOrbitAngle(
-          (prev) => (prev + ORBIT_SPEED_RAD_PER_SEC * dt) % (Math.PI * 2),
-        );
+      !marquee ||
+      publishedEvents.length < 2 ||
+      window.matchMedia('(max-width: 767px)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return undefined;
+    let frameId;
+    let previousTime = 0;
+    const advance = (time) => {
+      if (previousTime && !isPaused && !isDragging && !expandedEvent) {
+        const loopWidth = marquee.scrollWidth / 2;
+        marquee.scrollLeft += (32 * (time - previousTime)) / 1000;
+        if (loopWidth > 0 && marquee.scrollLeft >= loopWidth) marquee.scrollLeft -= loopWidth;
       }
-      lastFrameTimeRef.current = now;
-      animFrameRef.current = window.requestAnimationFrame(tick);
+      previousTime = time;
+      frameId = window.requestAnimationFrame(advance);
     };
+    frameId = window.requestAnimationFrame(advance);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isPaused, isDragging, expandedEvent, publishedEvents.length]);
 
-    animFrameRef.current = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (animFrameRef.current) {
-        window.cancelAnimationFrame(animFrameRef.current);
-      }
-      lastFrameTimeRef.current = null;
-    };
-  }, [total, isPaused, isDragging, expandedEventId]);
-
-  if (!EVENTS_SECTION_ENABLED || total === 0) {
+  if (!EVENTS_SECTION_ENABLED || publishedEvents.length === 0) {
     return null;
   }
 
-  const handleToggleExpand = (itemId) => {
+
+  const handleOpen = (item) => {
     if (dragMovedRef.current) return;
-    setExpandedEventId((prev) => (prev === itemId ? null : itemId));
+    setExpandedEvent((current) => current?.id === item.id ? null : item);
   };
 
-  const handleOrbitStep = (direction) => {
-    const step = (2 * Math.PI) / total;
-    setOrbitAngle(
-      (prev) => (prev + direction * step + Math.PI * 2) % (Math.PI * 2),
-    );
-  };
-
-  const handleOrbitPointerDown = (event) => {
-    if (event.target.closest("button")) return;
+  const handlePointerDown = (event) => {
+    if (!marqueeRef.current) return;
+    if (event.target.closest('a')) return;
+    marqueeRef.current.setPointerCapture(event.pointerId);
     dragStartXRef.current = event.clientX;
-    dragStartAngleRef.current = orbitAngle;
+    dragStartScrollRef.current = marqueeRef.current.scrollLeft;
     dragMovedRef.current = false;
     setIsDragging(true);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
-  const handleOrbitPointerMove = (event) => {
-    if (!isDragging || dragStartXRef.current === null) return;
+  const handlePointerMove = (event) => {
+    if (!isDragging || !marqueeRef.current) return;
     const deltaX = event.clientX - dragStartXRef.current;
     if (Math.abs(deltaX) > 6) {
       dragMovedRef.current = true;
     }
-    setOrbitAngle(dragStartAngleRef.current - deltaX * 0.005);
+    let nextScrollLeft = dragStartScrollRef.current - deltaX;
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      nextScrollLeft = Math.max(0, Math.min(nextScrollLeft, marqueeRef.current.scrollWidth - marqueeRef.current.clientWidth));
+    } else {
+      const loopWidth = marqueeRef.current.scrollWidth / 2;
+      if (loopWidth > 0) nextScrollLeft = ((nextScrollLeft % loopWidth) + loopWidth) % loopWidth;
+    }
+    marqueeRef.current.scrollLeft = nextScrollLeft;
   };
 
-  const handleOrbitPointerEnd = () => {
+  const handleCarouselScroll = () => {
+    const marquee = marqueeRef.current;
+    const firstCard = marquee?.querySelector('.event-track-card:not(.event-track-card--duplicate)');
+    if (!marquee || !firstCard) return;
+    const styles = window.getComputedStyle(firstCard);
+    const step = firstCard.getBoundingClientRect().width + (parseFloat(styles.marginRight) || 0);
+    if (step > 0) setActiveSlide(Math.min(publishedEvents.length - 1, Math.round(marquee.scrollLeft / step)));
+  };
+
+  const goToSlide = (index) => {
+    const marquee = marqueeRef.current;
+    const firstCard = marquee?.querySelector('.event-track-card:not(.event-track-card--duplicate)');
+    if (!marquee || !firstCard) return;
+    const styles = window.getComputedStyle(firstCard);
+    const step = firstCard.getBoundingClientRect().width + (parseFloat(styles.marginRight) || 0);
+    marquee.scrollTo({ left: Math.min(index * step, marquee.scrollWidth - marquee.clientWidth), behavior: 'smooth' });
+    setActiveSlide(index);
+    setIsPaused(true);
+    window.setTimeout(() => setIsPaused(false), 1100);
+  };
+
+  const handlePointerEnd = () => {
     if (!isDragging) return;
     setIsDragging(false);
-    dragStartXRef.current = null;
     window.setTimeout(() => {
       dragMovedRef.current = false;
     }, 50);
   };
 
-  const handlePrev = () => {
-    setMobileIndex((prev) => (prev - 1 + total) % total);
-  };
-
-  const handleNext = () => {
-    setMobileIndex((prev) => (prev + 1) % total);
-  };
-
-  const handleTouchStart = (event) => {
-    touchStartX.current = event.touches[0].clientX;
-  };
-
-  const handleTouchEnd = (event) => {
-    if (touchStartX.current === null) return;
-    const delta = event.changedTouches[0].clientX - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(delta) > 40) {
-      if (delta > 0) {
-        handlePrev();
-      } else {
-        handleNext();
-      }
-    }
-  };
-
-  const activeMobileEvent = publishedEvents[mobileIndex];
-  const isMobileExpanded = expandedEventId === activeMobileEvent.id;
+  const renderCard = (item, keyPrefix, isDuplicate = false) => (
+    <article
+      key={`${keyPrefix}-${item.id}`}
+      className={`event-track-card${isDuplicate ? ' event-track-card--duplicate' : ''}`}
+      aria-hidden={isDuplicate || undefined}
+    >
+      <button
+        type="button"
+        className="event-track-card__trigger"
+        onClick={() => handleOpen(item)}
+        tabIndex={isDuplicate ? -1 : 0}
+        aria-label={`View details for ${item.title}`}
+        aria-expanded={expandedEvent?.id === item.id}
+        aria-controls="event-details"
+      >
+        <EventMedia item={item} />
+        <div className="event-track-card__body">
+          <div className="event-track-card__meta">
+            {item.category && (
+              <span className="event-track-card__category">{item.category}</span>
+            )}
+            {item.date && (
+              <span className="event-track-card__date">{item.date}</span>
+            )}
+          </div>
+          <h3 className="event-track-card__title">{item.title}</h3>
+          {item.description && (
+            <p className="event-track-card__summary">{item.description}</p>
+          )}
+        </div>
+      </button>
+      <button
+        type="button"
+        className="event-track-card__more"
+        aria-expanded={expandedEvent?.id === item.id}
+        aria-controls="event-details"
+        tabIndex={isDuplicate ? -1 : 0}
+        onClick={() => handleOpen(item)}
+      >
+        {expandedEvent?.id === item.id ? 'View less' : 'View more'}
+        <span aria-hidden="true">{expandedEvent?.id === item.id ? '↑' : '↓'}</span>
+      </button>
+    </article>
+  );
 
   return (
     <section
       className="events-section"
       id="events"
       aria-labelledby="events-heading"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
     >
       <div className="section-shell">
         <div className="events-section__header">
           <span className="eyebrow">EVENTS &amp; HIGHLIGHTS</span>
-          <h2 id="events-heading">
-            Moments from <span>our campus.</span>
-          </h2>
-        </div>
-
-        {/* Desktop & Tablet: Continuous Interactive Horizontal Elliptical Orbit */}
-        <div
-          className={`events-orbit-stage${isDragging ? " is-dragging" : ""}`}
-          aria-label="Campus events orbit"
-          onPointerDown={handleOrbitPointerDown}
-          onPointerMove={handleOrbitPointerMove}
-          onPointerUp={handleOrbitPointerEnd}
-          onPointerCancel={handleOrbitPointerEnd}
-        >
-          <div className="events-orbit-ring" aria-hidden="true" />
-
-          <div className="events-orbit-center">
-            <img src={logo} alt="Chinmaya Vidyalaya official logo" />
-          </div>
-
-          {total > 1 && (
-            <div
-              className="events-orbit-controls"
-              aria-label="Orbit navigation"
-            >
-              <button
-                type="button"
-                className="events-orbit-nav-btn"
-                onClick={() => handleOrbitStep(-1)}
-                aria-label="Rotate orbit backward"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="events-orbit-nav-btn"
-                onClick={() => handleOrbitStep(1)}
-                aria-label="Rotate orbit forward"
-              >
-                →
-              </button>
-            </div>
-          )}
-
-          {publishedEvents.map((item, index) => {
-            const angle =
-              (index * 2 * Math.PI) / total + Math.PI / 2 - orbitAngle;
-            const x = Math.cos(angle);
-            const y = Math.sin(angle);
-            const isFront = y > 0.65;
-            const isSelected = expandedEventId === item.id;
-            const isTextFirst = index % 2 === 1;
-
-            return (
-              <article
-                key={item.id}
-                className={`orbit-card${isFront || isSelected ? " is-featured" : ""}${isTextFirst ? " orbit-card--text-first" : ""}`}
-                style={{
-                  "--orbit-x": x.toFixed(4),
-                  "--orbit-y": y.toFixed(4),
-                  zIndex: isSelected ? 25 : Math.round(12 + y * 8),
-                }}
-              >
-                {!isTextFirst && <EventMedia item={item} />}
-                <div className="orbit-card__body">
-                  <div className="orbit-card__meta">
-                    {item.category && (
-                      <span className="orbit-card__category">
-                        {item.category}
-                      </span>
-                    )}
-                    {item.date && (
-                      <span className="orbit-card__date">{item.date}</span>
-                    )}
-                  </div>
-                  <h3 className="orbit-card__title">{item.title}</h3>
-                  {item.description && (
-                    <p className="orbit-card__description">
-                      {item.description}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className="orbit-card__view-more"
-                    aria-expanded={isSelected}
-                    onClick={() => handleToggleExpand(item.id)}
-                  >
-                    {isSelected ? (
-                      <>
-                        Show Less <span aria-hidden="true">↑</span>
-                      </>
-                    ) : (
-                      <>
-                        View More <span aria-hidden="true">→</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                {isTextFirst && <EventMedia item={item} />}
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Mobile: Centered Logo + Swipeable Carousel */}
-        <div
-          className="events-mobile-stage"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="events-mobile-logo">
-            <img src={logo} alt="Chinmaya Vidyalaya official logo" />
-          </div>
-
-          <article className="orbit-card is-featured events-mobile-card">
-            <EventMedia item={activeMobileEvent} />
-            <div className="orbit-card__body">
-              <div className="orbit-card__meta">
-                {activeMobileEvent.category && (
-                  <span className="orbit-card__category">
-                    {activeMobileEvent.category}
-                  </span>
-                )}
-                {activeMobileEvent.date && (
-                  <span className="orbit-card__date">
-                    {activeMobileEvent.date}
-                  </span>
-                )}
-              </div>
-              <h3 className="orbit-card__title">{activeMobileEvent.title}</h3>
-              {activeMobileEvent.description && (
-                <p className="orbit-card__description">
-                  {activeMobileEvent.description}
-                </p>
-              )}
-              <button
-                type="button"
-                className="orbit-card__view-more"
-                aria-expanded={isMobileExpanded}
-                onClick={() => handleToggleExpand(activeMobileEvent.id)}
-              >
-                {isMobileExpanded ? (
-                  <>
-                    Show Less <span aria-hidden="true">↑</span>
-                  </>
-                ) : (
-                  <>
-                    View More <span aria-hidden="true">→</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </article>
-
-          {total > 1 && (
-            <div
-              className="events-mobile-controls"
-              aria-label="Event carousel controls"
-            >
-              <button
-                type="button"
-                className="events-mobile-btn"
-                onClick={handlePrev}
-                aria-label="Previous event"
-              >
-                ←
-              </button>
-              <div className="events-mobile-dots">
-                {publishedEvents.map((item, index) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`events-mobile-dot${index === mobileIndex ? " is-active" : ""}`}
-                    onClick={() => {
-                      setMobileIndex(index);
-                      if (expandedEventId) {
-                        setExpandedEventId(item.id);
-                      }
-                    }}
-                    aria-label={`Show ${item.title}`}
-                    aria-current={index === mobileIndex ? "true" : undefined}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                className="events-mobile-btn"
-                onClick={handleNext}
-                aria-label="Next event"
-              >
-                →
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Inline Dropdown-Style Expanded Event Details */}
-        <div
-          className={`event-inline-collapse${expandedEvent ? " is-open" : ""}`}
-          aria-hidden={!expandedEvent}
-        >
-          <div className="event-inline-collapse__inner">
-            {expandedEvent && (
-              <div className="event-inline-panel">
-                <div className="event-inline-panel__grid">
-                  <div className="event-inline-panel__media">
-                    <EventMedia item={expandedEvent} expanded />
-                  </div>
-                  <div className="event-inline-panel__content">
-                    <div className="orbit-card__meta">
-                      {expandedEvent.category && (
-                        <span className="orbit-card__category">
-                          {expandedEvent.category}
-                        </span>
-                      )}
-                      {expandedEvent.date && (
-                        <span className="orbit-card__date">
-                          {expandedEvent.date}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="event-inline-panel__title">
-                      {expandedEvent.title}
-                    </h3>
-                    {expandedEvent.description && (
-                      <p className="event-inline-panel__description">
-                        {expandedEvent.description}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      className="event-inline-panel__close"
-                      onClick={() => setExpandedEventId(null)}
-                    >
-                      Show Less <span aria-hidden="true">↑</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          <h2 id="events-heading">School Events &amp; Activities</h2>
+          <p className="events-section__subtitle">
+            Discover the events and activities happening at Chinmaya Vidyalaya.
+          </p>
+          <a
+            className={`events-section__register${REGISTRATION_URL ? '' : ' is-disabled'}`}
+            href={REGISTRATION_URL || undefined}
+            aria-disabled={!REGISTRATION_URL}
+            onClick={(event) => {
+              if (!REGISTRATION_URL) event.preventDefault();
+            }}
+          >
+            Register Now <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
+
+      <div
+        ref={marqueeRef}
+        className={`events-marquee${isPaused || isDragging || expandedEvent ? ' is-paused' : ''}${isDragging ? ' is-dragging' : ''}`}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => {
+          setIsPaused(false);
+          handlePointerEnd();
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onScroll={handleCarouselScroll}
+        onFocus={() => setIsPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setIsPaused(false);
+          }
+        }}
+        role="region"
+        aria-label="School events carousel"
+      >
+        <div className="events-marquee__track">
+          {publishedEvents.map((item) => renderCard(item, 'primary', false))}
+          {publishedEvents.map((item) => renderCard(item, 'dup', true))}
+        </div>
+      </div>
+
+      <div
+        className="events-carousel-controls"
+        aria-label="Event carousel controls"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false);
+        }}
+      >
+        <button
+          type="button"
+          className="events-carousel-controls__arrow"
+          aria-label="Previous event"
+          onClick={() => goToSlide((activeSlide - 1 + publishedEvents.length) % publishedEvents.length)}
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+        <div className="events-carousel-controls__progress" role="group" aria-label="Choose event">
+          {publishedEvents.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`events-carousel-controls__dot${index === activeSlide ? ' is-active' : ''}`}
+              aria-label={`Show event ${index + 1} of ${publishedEvents.length}: ${item.title}`}
+              aria-current={index === activeSlide ? 'step' : undefined}
+              onClick={() => goToSlide(index)}
+            />
+          ))}
+        </div>
+        <span className="events-carousel-controls__count" aria-live="polite">
+          {String(activeSlide + 1).padStart(2, '0')} / {String(publishedEvents.length).padStart(2, '0')}
+        </span>
+        <button
+          type="button"
+          className="events-carousel-controls__arrow"
+          aria-label="Next event"
+          onClick={() => goToSlide((activeSlide + 1) % publishedEvents.length)}
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      {expandedEvent && (
+        <section className="event-details" id="event-details" aria-labelledby="expanded-event-title" key={expandedEvent.id}>
+          <div className="event-details__inner">
+            <div className="event-details__media"><EventMedia item={expandedEvent} expanded /></div>
+            <div className="event-details__body">
+              <div className="event-track-card__meta">
+                {expandedEvent.category && <span className="event-track-card__category">{expandedEvent.category}</span>}
+                {expandedEvent.date && <span className="event-track-card__date">{expandedEvent.date}</span>}
+              </div>
+              <h3 id="expanded-event-title" className="event-expanded-title">{expandedEvent.title}</h3>
+              <p className="event-expanded-description">{expandedEvent.fullDescription || expandedEvent.description || 'More event information will be added soon.'}</p>
+              {Array.isArray(expandedEvent.additionalMedia) && expandedEvent.additionalMedia.length > 0 && (
+                <div className="event-expanded-gallery">
+                  {expandedEvent.additionalMedia.map((media, idx) => (
+                    <EventMedia key={`${expandedEvent.id}-media-${idx}`} item={{ ...media, title: expandedEvent.title }} expanded />
+                  ))}
+                </div>
+              )}
+              <div className="event-expanded-register">
+                <p className="event-expanded-register__note">{expandedEvent.registrationNote || 'Interested in participating? Register using the link below.'}</p>
+                {(() => {
+                  const registrationUrl = expandedEvent.registrationUrl || REGISTRATION_URL;
+                  return (
+                    <a href={registrationUrl || undefined} aria-disabled={!registrationUrl} className={`event-expanded-register__btn${registrationUrl ? '' : ' is-disabled'}`} onClick={(event) => { if (!registrationUrl) event.preventDefault(); }}>
+                      Register for this event <span aria-hidden="true">?</span>
+                    </a>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </section>
   );
 }
