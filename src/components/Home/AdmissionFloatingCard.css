@@ -1,0 +1,297 @@
+@keyframes admissionSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes admissionCyanGlow {
+  0% {
+    box-shadow: 0 12px 32px rgba(20, 52, 73, 0.14);
+  }
+  45% {
+    box-shadow:
+      0 12px 32px rgba(20, 52, 73, 0.14),
+      0 0 0 4px rgba(72, 181, 215, 0.35),
+      0 0 24px rgba(72, 181, 215, 0.28);
+  }
+  100% {
+    box-shadow: 0 12px 32px rgba(20, 52, 73, 0.14);
+  }
+}
+
+.admission-floating-card {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 890;
+  width: 320px;
+  background-color: var(--color-white, #ffffff);
+  border: 1px solid var(--color-border, #dde5ec);
+  border-radius: var(--radius-medium, 24px);
+  box-shadow: 0 12px 32px rgba(20, 52, 73, 0.14);
+  animation: admissionSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  overflow: hidden;
+}
+
+.admission-floating-card--glow {
+  animation:
+    admissionSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    admissionCyanGlow 1.6s ease-out 0.45s 1;
+}
+
+.admission-floating-card__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--color-border, #dde5ec);
+  border-radius: 50%;
+  background-color: var(--color-white, #ffffff);
+  color: var(--color-text, #6b7985);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admission-floating-card__close:hover,
+.admission-floating-card__close:focus-visible {
+  background-color: var(--color-soft-blue, #eff9fc);
+  color: var(--color-heading, #143449);
+  border-color: var(--color-primary, #48b5d7);
+  outline: none;
+}
+
+.admission-floating-card__link {
+  display: block;
+  padding: 20px 20px 18px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.admission-floating-card__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-action, #14758d);
+}
+
+.admission-floating-card__title {
+  margin: 0 24px 6px 0;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: var(--color-heading, #143449);
+}
+
+.admission-floating-card__subtitle {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-text, #6b7985);
+}
+
+.admission-floating-card__steps {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small, 12px);
+  background-color: var(--color-soft-blue, #eff9fc);
+  border: 1px solid rgba(72, 181, 215, 0.25);
+}
+
+.admission-floating-card__steps ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-heading, #143449);
+}
+
+.admission-floating-card__steps li + li {
+  margin-top: 4px;
+}
+
+.admission-floating-card__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background-color: var(--color-primary, #48b5d7);
+  color: var(--color-white, #ffffff);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.admission-floating-card__link:hover .admission-floating-card__cta,
+.admission-floating-card__link:focus-visible .admission-floating-card__cta {
+  background-color: var(--color-action, #14758d);
+  transform: translateY(-1px);
+}
+
+@keyframes admissionTabDrop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* Minimized floating tab */
+.admission-minimized-tab {
+  position: fixed;
+  right: 20px;
+  top: 358px;
+  z-index: 890;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border, #dde5ec);
+  border-radius: 18px;
+  background-color: var(--color-white, #ffffff);
+  color: var(--color-heading, #143449);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(20, 52, 73, 0.14);
+  cursor: pointer;
+  animation: admissionTabDrop 2.4s ease-in-out infinite;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admission-minimized-tab:hover,
+.admission-minimized-tab:focus-visible {
+  background-color: var(--color-soft-blue, #eff9fc);
+  border-color: var(--color-primary, #48b5d7);
+  animation-play-state: paused;
+  outline: none;
+}
+
+.admission-minimized-tab__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.admission-minimized-tab__label {
+  display: inline-block;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.admission-minimized-tab__sub {
+  display: block;
+  max-height: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-action, #14758d);
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    max-height 0.35s ease,
+    max-width 0.35s ease,
+    opacity 0.35s ease,
+    margin-top 0.35s ease;
+}
+
+.admission-minimized-tab__sub.is-visible {
+  max-height: 24px;
+  max-width: 220px;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+.admission-minimized-tab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-primary, #48b5d7);
+  flex-shrink: 0;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .admission-floating-card {
+    right: 12px;
+    bottom: 18px;
+  }
+
+  .admission-minimized-tab {
+    right: 12px;
+    top: 340px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .admission-floating-card {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+    max-width: 310px;
+    border-radius: 18px;
+  }
+
+  .admission-floating-card__link {
+    padding: 16px 16px 14px;
+  }
+
+  .admission-floating-card__title {
+    font-size: 1.05rem;
+  }
+
+  .admission-floating-card__subtitle {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+
+  .admission-floating-card__steps {
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  .admission-floating-card__steps ul {
+    font-size: 0.76rem;
+  }
+
+  .admission-floating-card__cta {
+    padding: 10px 14px;
+    font-size: 0.84rem;
+  }
+
+  .admission-minimized-tab {
+    right: 8px;
+    top: 302px;
+    padding: 8px 12px;
+    font-size: 0.76rem;
+  }
+}

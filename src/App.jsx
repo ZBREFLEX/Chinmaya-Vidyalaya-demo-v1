@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Navbar from './components/layout/Navbar';
+import FloatingSocialBar from './components/layout/FloatingSocialBar';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer';
 import EnquiryProvider from './components/enquiry/EnquiryProvider';
@@ -95,6 +96,7 @@ export default function App() {
         <Home />
       )}
       <Footer currentPage={currentPage} />
+      <FloatingSocialBar />
     </EnquiryProvider>
   );
 }
