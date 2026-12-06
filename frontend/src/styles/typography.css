@@ -1,4 +1,4 @@
-﻿body { font-family: 'Segoe UI', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { color: var(--color-heading); margin: 0; letter-spacing: -.045em; }
+body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; color: var(--color-heading); margin: 0; letter-spacing: -.03em; }
 p { line-height: 1.65; }
 .eyebrow { color: var(--color-text); font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }

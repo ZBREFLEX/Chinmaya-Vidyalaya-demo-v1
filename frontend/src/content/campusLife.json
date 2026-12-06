@@ -2389,7 +2389,22 @@
         ]
       }
     ],
-    "images": [],
+    "images": [
+      {
+        "id": "sanskrit-day",
+        "src": "/images/campus-life/sanskrit-day.jpg",
+        "preview": "/images/campus-life/sanskrit-day.jpg",
+        "thumbnail": "/images/campus-life/sanskrit-day.jpg",
+        "originalSrc": "/images/campus-life/sanskrit-day.jpg",
+        "width": 1500,
+        "height": 1000,
+        "previewWidth": 1500,
+        "thumbnailWidth": 1500,
+        "alt": "Sanskrit Day 2017",
+        "caption": "Sanskrit Day 2017",
+        "poster": false
+      }
+    ],
     "notes": [
       "Original webpage printout shows broken image placeholders; no authentic image data is available for these placeholders."
     ],
@@ -6630,25 +6645,18 @@
     ],
     "images": [
       {
-        "src": "/images/campus-life/1fc532b51b1c4988.webp",
-        "preview": "/images/campus-life/1fc532b51b1c4988-preview.webp",
-        "width": 533,
-        "height": 321,
-        "previewWidth": 533,
-        "previewHeight": 321,
-        "id": "1fc532b51b1c4988",
-        "alt": "Mathrupooja — archive image 1",
-        "caption": "Mathrupooja — from the school archives. Image 1.",
-        "sources": [
-          {
-            "file": "Observations.pdf",
-            "page": 31,
-            "xref": 338,
-            "digest": "1fc532b51b1c4988"
-          }
-        ],
-        "thumbnail": "/images/campus-life/1fc532b51b1c4988-thumb.webp",
-        "thumbnailWidth": 320
+        "id": "mathrupooja",
+        "src": "/images/campus-life/mathrupooja.jpg",
+        "preview": "/images/campus-life/mathrupooja.jpg",
+        "thumbnail": "/images/campus-life/mathrupooja.jpg",
+        "originalSrc": "/images/campus-life/mathrupooja.jpg",
+        "width": 1500,
+        "height": 1000,
+        "previewWidth": 1500,
+        "thumbnailWidth": 1500,
+        "alt": "Mathrupooja",
+        "caption": "Mathrupooja",
+        "poster": false
       }
     ],
     "notes": [],
@@ -7125,25 +7133,18 @@
     ],
     "images": [
       {
-        "src": "/images/campus-life/267931653246a1a9.webp",
-        "preview": "/images/campus-life/267931653246a1a9-preview.webp",
-        "width": 463,
-        "height": 291,
-        "previewWidth": 463,
-        "previewHeight": 291,
-        "id": "267931653246a1a9",
-        "alt": "Mayookhasree — archive image 1",
-        "caption": "Mayookhasree — from the school archives. Image 1.",
-        "sources": [
-          {
-            "file": "COMPETITIONS.pdf",
-            "page": 5,
-            "xref": 62,
-            "digest": "267931653246a1a9"
-          }
-        ],
-        "thumbnail": "/images/campus-life/267931653246a1a9-thumb.webp",
-        "thumbnailWidth": 320
+        "id": "mayookhasree",
+        "src": "/images/campus-life/mayookhasree.jpg",
+        "preview": "/images/campus-life/mayookhasree.jpg",
+        "thumbnail": "/images/campus-life/mayookhasree.jpg",
+        "originalSrc": "/images/campus-life/mayookhasree.jpg",
+        "width": 1600,
+        "height": 1066,
+        "previewWidth": 1600,
+        "thumbnailWidth": 1600,
+        "alt": "Mayookhasree",
+        "caption": "Mayookhasree",
+        "poster": false
       }
     ],
     "notes": [],
@@ -7644,7 +7645,22 @@
         ]
       }
     ],
-    "images": [],
+    "images": [
+      {
+        "id": "prathibha-prakashini",
+        "src": "/images/campus-life/prathibha-prakashini.jpg",
+        "preview": "/images/campus-life/prathibha-prakashini.jpg",
+        "thumbnail": "/images/campus-life/prathibha-prakashini.jpg",
+        "originalSrc": "/images/campus-life/prathibha-prakashini.jpg",
+        "width": 1500,
+        "height": 1000,
+        "previewWidth": 1500,
+        "thumbnailWidth": 1500,
+        "alt": "Prathibha Prakashini",
+        "caption": "Prathibha Prakashini",
+        "poster": false
+      }
+    ],
     "notes": [],
     "aliases": [
       "Prathibha Prakashini"
@@ -10258,34 +10274,18 @@
     "body": [],
     "images": [
       {
-        "id": "1757c8243f213801",
-        "src": "/images/highlights/1757c8243f213801.webp",
-        "preview": "/images/highlights/1757c8243f213801-preview.webp",
-        "thumbnail": "/images/highlights/1757c8243f213801-thumb.webp",
-        "originalSrc": "/images/highlights/1757c8243f213801.jpeg",
-        "width": 800,
-        "height": 533,
-        "previewWidth": 640,
-        "thumbnailWidth": 320,
+        "id": "vinayaka-chathurthi-2025",
+        "src": "/images/campus-life/vinayaka-chathurthi-2025.jpg",
+        "preview": "/images/campus-life/vinayaka-chathurthi-2025.jpg",
+        "thumbnail": "/images/campus-life/vinayaka-chathurthi-2025.jpg",
+        "originalSrc": "/images/campus-life/vinayaka-chathurthi-2025.jpg",
+        "width": 1600,
+        "height": 1200,
+        "previewWidth": 1600,
+        "thumbnailWidth": 1600,
         "alt": "Ganesh Chathurthi 2025 Glimpses",
         "caption": "Ganesh Chathurthi 2025 Glimpses",
-        "poster": false,
-        "sources": [
-          {
-            "file": "EVENT GALLERY.pdf",
-            "page": 3,
-            "xref": 48,
-            "digest": "1757c8243f213801",
-            "rects": [
-              [
-                131.25,
-                28.500015258789062,
-                482.2499694824219,
-                262.5
-              ]
-            ]
-          }
-        ]
+        "poster": false
       }
     ],
     "sources": [
@@ -10734,7 +10734,36 @@
       "Event Gallery"
     ],
     "body": [],
-    "images": [],
+    "images": [
+      {
+        "id": "merit-day-2025-1",
+        "src": "/images/campus-life/merit-day-2025-1.jpg",
+        "preview": "/images/campus-life/merit-day-2025-1.jpg",
+        "thumbnail": "/images/campus-life/merit-day-2025-1.jpg",
+        "originalSrc": "/images/campus-life/merit-day-2025-1.jpg",
+        "width": 6720,
+        "height": 4480,
+        "previewWidth": 6720,
+        "thumbnailWidth": 6720,
+        "alt": "Merit Day 2025",
+        "caption": "Merit Day 2025",
+        "poster": false
+      },
+      {
+        "id": "merit-day-2025-2",
+        "src": "/images/campus-life/merit-day-2025-2.jpg",
+        "preview": "/images/campus-life/merit-day-2025-2.jpg",
+        "thumbnail": "/images/campus-life/merit-day-2025-2.jpg",
+        "originalSrc": "/images/campus-life/merit-day-2025-2.jpg",
+        "width": 1600,
+        "height": 882,
+        "previewWidth": 1600,
+        "thumbnailWidth": 1600,
+        "alt": "Merit Day 2025",
+        "caption": "Merit Day 2025",
+        "poster": false
+      }
+    ],
     "sources": [
       {
         "file": "EVENT GALLERY.pdf",
@@ -11871,6 +11900,82 @@
     "themes": [],
     "excerpt": "Vidyalaya organised a Manipuri dance under the aegis of SPICMACAY on 10.10.17",
     "videos": [],
+    "gallery": true
+  },
+  {
+    "id": "g-11",
+    "slug": "ruchikoodaram",
+    "title": "Ruchikoodaram",
+    "originalTitle": "Ruchikoodaram",
+    "category": "Event Gallery",
+    "categories": [
+      "Event Gallery"
+    ],
+    "body": [],
+    "images": [
+      {
+        "id": "ruchikoodaram",
+        "src": "/images/campus-life/ruchikoodaram.jpg",
+        "preview": "/images/campus-life/ruchikoodaram.jpg",
+        "thumbnail": "/images/campus-life/ruchikoodaram.jpg",
+        "originalSrc": "/images/campus-life/ruchikoodaram.jpg",
+        "width": 723,
+        "height": 1600,
+        "previewWidth": 723,
+        "thumbnailWidth": 723,
+        "alt": "Ruchikoodaram",
+        "caption": "Ruchikoodaram",
+        "poster": false
+      }
+    ],
+    "sources": [],
+    "notes": [],
+    "aliases": [],
+    "originalDateText": "",
+    "dateText": "Date not recorded",
+    "years": [],
+    "datePrecision": "unknown",
+    "parsedDate": null,
+    "themes": [],
+    "excerpt": "Ruchikoodaram",
+    "gallery": true
+  },
+  {
+    "id": "g-12",
+    "slug": "sewa-jyothi",
+    "title": "Sewa Jyothi",
+    "originalTitle": "Sewa Jyothi",
+    "category": "Event Gallery",
+    "categories": [
+      "Event Gallery"
+    ],
+    "body": [],
+    "images": [
+      {
+        "id": "sewa-jyothi",
+        "src": "/images/campus-life/sewa-jyothi.jpg",
+        "preview": "/images/campus-life/sewa-jyothi.jpg",
+        "thumbnail": "/images/campus-life/sewa-jyothi.jpg",
+        "originalSrc": "/images/campus-life/sewa-jyothi.jpg",
+        "width": 1600,
+        "height": 900,
+        "previewWidth": 1600,
+        "thumbnailWidth": 1600,
+        "alt": "Sewa Jyothi",
+        "caption": "Sewa Jyothi",
+        "poster": false
+      }
+    ],
+    "sources": [],
+    "notes": [],
+    "aliases": [],
+    "originalDateText": "",
+    "dateText": "Date not recorded",
+    "years": [],
+    "datePrecision": "unknown",
+    "parsedDate": null,
+    "themes": [],
+    "excerpt": "Sewa Jyothi",
     "gallery": true
   }
 ]

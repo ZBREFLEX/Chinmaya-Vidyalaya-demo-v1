@@ -61,6 +61,9 @@
 .year-controls button[aria-pressed="true"]:hover { background: #285369; color: white; }
 .timeline-panels { display: grid; }
 .timeline-panel { grid-area: 1 / 1; padding: 27px 30px; background: var(--color-soft-blue); border-radius: 0 0 40px 0; }
+.timeline-panel__story { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.timeline-panel__story img { width: 100%; height: auto; max-height: 300px; object-fit: contain; object-position: center; border-radius: 0 0 28px 0; }
+.timeline-panel__story h3 { margin-top: 8px; }
 .timeline-panels .timeline-panel[hidden] { display: block; visibility: hidden; pointer-events: none; }
 .timeline-date { color: var(--color-action); display: block; font-size: 30px; letter-spacing: -.03em; margin-bottom: 14px; }
 .timeline-panel h3 { font-size: 23px; }
@@ -258,6 +261,8 @@
   .year-controls { gap: 4px; }
   .year-controls button { padding-inline: 12px; }
   .timeline-panel { padding: 24px; }
+  .timeline-panel__story { gap: 18px; }
+  .timeline-panel__story img { max-height: 260px; }
   .motto-centrepiece { margin-bottom: 32px; }
   .motto-centrepiece h2 { font-size: 43px; }
   .motto-centrepiece img { border-radius: 20px 30px 18px 0; }
