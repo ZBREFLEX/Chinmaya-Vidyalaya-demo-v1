@@ -1,0 +1,33 @@
+﻿import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const b=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});const base='http://127.0.0.1:5174';const errors=[];
+for(const width of [1440,768,390,360]){
+ const p=await b.newPage({viewport:{width,height:950},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.context().grantPermissions(['clipboard-read','clipboard-write']);
+ await p.goto(base+'/campus-life',{waitUntil:'networkidle'});assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('main').count(),1);assert.equal(await p.locator('.life-story').count(),6);assert.equal(await p.locator('#life-category option').count(),10);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`tmp/qa/life-opening-${width}.png`});
+ await p.getByRole('link',{name:'Explore campus stories',exact:true}).click();await p.waitForTimeout(80);assert.ok(await p.locator('#campus-stories').evaluate(el=>el.getBoundingClientRect().top>=90));
+ await p.getByLabel('Search the archives').fill('Oru Pidi Ari');await p.getByLabel('Category',{exact:true}).selectOption('Service to Society');assert.equal(await p.locator('.life-story').count(),3);
+ await p.locator('#life-year').selectOption('2017');assert.equal(await p.locator('.life-story').count(),1);
+ const trigger=p.locator('.life-story .life-text-link');await trigger.focus();const scroll=await p.evaluate(()=>scrollY);await trigger.click();await p.locator('.campus-reader[open]').waitFor();
+ assert.ok((await p.locator('.campus-reader__body').innerText()).includes('50Kgs'));assert.equal(await p.evaluate(()=>document.body.style.overflow),'hidden');
+ await p.getByRole('button',{name:'Copy story link',exact:true}).click();await p.getByRole('status').filter({hasText:'Story link copied'}).waitFor();assert.ok((await p.evaluate(()=>navigator.clipboard.readText())).includes('story='));
+ await p.getByRole('button',{name:'Enlarge image 1:',exact:false}).click();assert.equal(await p.locator('dialog[open]').count(),1);assert.equal(await p.locator('.campus-reader__gallery img').count(),1);
+ await p.keyboard.press('Escape');assert.equal(await p.locator('.campus-reader__gallery').count(),0);await p.keyboard.press('Escape');await p.locator('.campus-reader').waitFor({state:'detached'});await p.waitForTimeout(100);
+ assert.equal(await p.getByLabel('Search the archives').inputValue(),'Oru Pidi Ari');assert.equal(await p.getByLabel('Category',{exact:true}).inputValue(),'Service to Society');assert.equal(await p.locator('.life-story .life-text-link').evaluate(el=>el===document.activeElement),true);assert.ok(Math.abs(await p.evaluate(()=>scrollY)-scroll)<3);
+ await p.goForward();await p.locator('.campus-reader[open]').waitFor();await p.getByRole('button',{name:'Close story',exact:true}).click();await p.locator('.campus-reader').waitFor({state:'detached'});
+ await p.getByRole('button',{name:'Clear filters',exact:true}).click();await p.getByRole('button',{name:'Show more stories',exact:true}).click();assert.equal(await p.locator('.life-story').count(),12);
+ await p.goBack();assert.equal(await p.locator('.life-story').count(),6);await p.goForward();assert.equal(await p.locator('.life-story').count(),12);
+ await p.getByLabel('Search the archives').fill('no records should match this');assert.equal(await p.locator('.life-story').count(),0);assert.equal(await p.getByLabel('Search the archives').evaluate(el=>el===document.activeElement),true);
+ await p.getByRole('button',{name:'Show all stories',exact:true}).click();assert.equal(await p.locator('.life-story').count(),6);
+ await p.screenshot({path:`tmp/qa/life-archive-${width}.png`});
+ await p.goto(base+'/campus-life?story=scouts-guides-6-01',{waitUntil:'networkidle'});assert.equal(await p.locator('.campus-reader__photos figure').count(),5);await p.screenshot({path:`tmp/qa/life-reader-${width}.png`});
+ await p.getByRole('button',{name:'Enlarge image 1:',exact:false}).click();const src=await p.locator('.campus-reader__gallery img').getAttribute('src');await p.getByRole('button',{name:'Next photograph',exact:true}).click();assert.notEqual(await p.locator('.campus-reader__gallery img').getAttribute('src'),src);
+ await p.screenshot({path:`tmp/qa/life-gallery-${width}.png`});await p.getByRole('button',{name:'Back to story',exact:true}).click();await p.getByRole('button',{name:'Close story',exact:true}).click();await p.locator('.campus-reader').waitFor({state:'detached'});assert.equal(new URL(p.url()).pathname,'/campus-life');
+ await p.evaluate(()=>scrollTo(0,0));if(width<1191)await p.getByRole('button',{name:'Open menu',exact:true}).click();await p.getByRole('button',{name:'Campus Life sections',exact:true}).click();assert.equal(await p.locator('.nav-dropdown.is-open .nav-dropdown__item').count(),5);await p.getByRole('link',{name:'CV Model United Nations',exact:false}).first().click();await p.waitForTimeout(100);assert.equal(new URL(p.url()).hash,'#cvmun');
+ const external=p.getByRole('link',{name:'Visit the CVMUN website',exact:false});assert.equal(await external.getAttribute('href'),'https://chinmayavidyalaya.org/cvmun/index.html');assert.equal(await external.getAttribute('target'),'_blank');
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();console.log('Campus Life passed',width);
+}
+const p=await b.newPage({viewport:{width:1440,height:950},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));
+await p.goto(base+'/campus-life?q=notmatching&category=Competitions&story=study-trip-to-kila-4-16',{waitUntil:'networkidle'});assert.ok((await p.locator('.campus-reader__body').innerText()).includes('Gandhi Gram Swaraj'));assert.equal(await p.locator('.life-story').count(),0);
+await p.pdf({path:'tmp/qa/life-selected-print.pdf',format:'A4',printBackground:true});await p.getByRole('button',{name:'Close story',exact:true}).click();await p.locator('.campus-reader').waitFor({state:'detached'});assert.equal(await p.getByLabel('Category',{exact:true}).inputValue(),'Competitions');
+await p.goto(base+'/campus-life',{waitUntil:'networkidle'});await p.pdf({path:'tmp/qa/life-overview-print.pdf',format:'A4',printBackground:true});
+assert.deepEqual(errors,[]);await p.close();await b.close();console.log('Direct entry, selected print, overview print and runtime errors passed');

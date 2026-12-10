@@ -1,0 +1,88 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { gardens } from '../../src/content/verdantView.js';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const base='http://127.0.0.1:5174';
+const errors=[];
+for(const width of [1440,768,390,360]){
+ const page=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'/incampus/verdant-view',{waitUntil:'networkidle'});
+ assert.match(await page.title(),/Verdant View/);
+ assert.equal(await page.locator('main').count(),1);
+ assert.equal(await page.locator('h1').count(),1);
+ assert.equal(await page.locator('.verdant-story').count(),3);
+ assert.equal(await page.locator('main input, main details, main [role="tab"]').count(),0);
+ for(const garden of gardens){
+  assert.equal(await page.locator('#'+garden.id+' .verdant-story__description').innerText(),garden.description);
+  await page.locator('#'+garden.id).scrollIntoViewIfNeeded();
+ }
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await page.screenshot({path:`tmp/qa/verdant-${width}.png`,fullPage:true});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length;}),true);
+ await page.locator('.verdant-garden-links').getByRole('link',{name:/Vegetable Garden/}).click();
+ await page.waitForFunction(()=>document.activeElement?.id==='vegetable-garden-title');
+ assert.equal(new URL(page.url()).hash,'#vegetable-garden');
+ assert.ok(await page.locator('#vegetable-garden').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('.navbar__inner').getBoundingClientRect().bottom-1));
+ const photo=page.locator('#vegetable-garden .verdant-photo').first().getByRole('button');
+ await photo.click();
+ const box=page.getByRole('dialog',{name:'Vegetable Garden',exact:true});
+ await box.waitFor({state:'visible'});
+ const scroll=await page.evaluate(()=>scrollY);
+ assert.equal(await page.locator('body').evaluate(e=>e.style.overflow),'hidden');
+ assert.match(await box.locator('img').getAttribute('src'),/\/vegetable-garden.jpg/);
+ await page.keyboard.press('ArrowRight');
+ assert.match(await box.locator('img').getAttribute('src'),/students-in-vegetable-garden/);
+ await page.keyboard.press('ArrowLeft');
+ await page.getByRole('button',{name:'Close enlarged photograph'}).focus();
+ await page.keyboard.press('Shift+Tab');
+ assert.equal(await page.getByRole('button',{name:'Next photograph'}).evaluate(e=>document.activeElement===e),true);
+ await page.keyboard.press('Tab');
+ assert.equal(await page.getByRole('button',{name:'Close enlarged photograph'}).evaluate(e=>document.activeElement===e),true);
+ await page.screenshot({path:`tmp/qa/verdant-lightbox-${width}.png`});
+ await page.keyboard.press('Escape');
+ await box.waitFor({state:'detached'});
+ assert.equal(await photo.evaluate(e=>document.activeElement===e),true);
+ assert.equal(await page.evaluate(()=>scrollY),scroll);
+ assert.notEqual(await page.locator('body').evaluate(e=>e.style.overflow),'hidden');
+ // Supporting image is independently accessible.
+ await page.locator('#vegetable-garden .verdant-photo--supporting button').click();
+ assert.match(await page.getByRole('dialog').filter({visible:true}).locator('img').getAttribute('src'),/students-in-vegetable-garden/);
+ await page.getByRole('button',{name:'Close enlarged photograph'}).click();
+ for(const garden of gardens){
+  await page.goto(base+'/incampus/verdant-view#'+garden.id,{waitUntil:'networkidle'});
+  assert.ok(await page.locator('#'+garden.id).evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('.navbar__inner').getBoundingClientRect().bottom-1),garden.id);
+ }
+ await page.goto(base+'/incampus/verdant-view',{waitUntil:'networkidle'});
+ await page.locator('.verdant-garden-links').getByRole('link',{name:/Vegetable Garden/}).click();
+ await page.locator('.verdant-garden-links').getByRole('link',{name:/Herbal Garden/}).click();
+ await page.goBack();assert.equal(new URL(page.url()).hash,'#vegetable-garden');
+ await page.goForward();assert.equal(new URL(page.url()).hash,'#herbal-garden');
+ await page.locator('#herbal-garden button').click();
+ const single=page.getByRole('dialog',{name:'Herbal Garden',exact:true});
+ assert.equal(await single.getByRole('button').count(),1);
+ await page.keyboard.press('Tab');
+ assert.equal(await page.getByRole('button',{name:'Close enlarged photograph'}).evaluate(e=>document.activeElement===e),true);
+ await page.keyboard.press('Escape');
+ await page.locator('.verdant-closing').getByRole('button',{name:'Enquire Now'}).click();
+ assert.equal(await page.getByRole('dialog',{name:'A brighter beginning.'}).isVisible(),true);
+ await page.keyboard.press('Escape');
+ await page.emulateMedia({media:'print'});
+ assert.equal(await page.locator('.verdant-story img:visible').count(),4);
+ assert.equal(await page.locator('.verdant-story__description:visible').count(),3);
+ if(width===1440)await page.pdf({path:'tmp/qa/verdant-print.pdf',format:'A4',printBackground:true,margin:{top:'12mm',bottom:'12mm',left:'12mm',right:'12mm'}});
+ await page.emulateMedia({media:'screen'});
+ if(width<1191)await page.getByRole('button',{name:'Open menu',exact:true}).click();
+ await page.getByRole('button',{name:'Incampus',exact:true}).click();
+ const menu=page.locator('.nav-dropdown').filter({has:page.getByRole('button',{name:'Incampus',exact:true})});
+ assert.equal(await menu.getByRole('link',{name:'Verdant View'}).getAttribute('aria-current'),'page');
+ assert.equal(await menu.getByRole('button',{name:'Facilities Coming soon'}).isDisabled(),true);
+ await menu.getByRole('link',{name:'Infrastructure'}).click();
+ await page.waitForURL(base+'/incampus/infrastructure');
+ assert.equal(await page.locator('.infra-tile').count(),9);
+ console.log('Verdant View passed content, anchors/history, keyboard/lightbox, enquiry, print and navigation at',width);
+ await page.close();
+}
+assert.deepEqual(errors,[]);
+await browser.close();

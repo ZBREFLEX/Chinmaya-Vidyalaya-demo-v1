@@ -1,0 +1,41 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const errors=[];
+const page=await browser.newPage({viewport:{width:1440,height:950}});
+page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{
+ window.gardenAnimationTargets=[];
+ const original=Element.prototype.animate;
+ Element.prototype.animate=function(...args){window.gardenAnimationTargets.push(this.tagName+':'+this.className);return original.apply(this,args);};
+});
+await page.goto('http://127.0.0.1:5174/incampus/verdant-view/',{waitUntil:'networkidle'});
+await page.locator('.verdant-garden-links').getByRole('link',{name:/Herbal Garden/}).click();
+await page.waitForTimeout(800);
+assert.equal(await page.locator('#herbal-garden-title').evaluate(e=>document.activeElement===e),true);
+assert.ok(await page.locator('#herbal-garden').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('.navbar__inner').getBoundingClientRect().bottom-1));
+await page.locator('#nakshathravanam').scrollIntoViewIfNeeded();
+await page.waitForTimeout(700);
+assert.ok(await page.evaluate(()=>gardenAnimationTargets.some(item=>item.includes('verdant-photo'))));
+assert.ok(await page.evaluate(()=>gardenAnimationTargets.some(item=>item.startsWith('H2:'))));
+assert.equal(await page.evaluate(()=>gardenAnimationTargets.some(item=>item.includes('verdant-story__description'))),false);
+await page.emulateMedia({reducedMotion:'reduce'});
+assert.equal(await page.locator('.verdant-opening h1 span').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.effect?.target?.closest('.verdant-story')).length),0);
+await page.setViewportSize({width:360,height:800});
+await page.screenshot({path:'tmp/qa/verdant-normal-mobile.png',fullPage:true});
+await page.close();
+const fallback=await browser.newPage({viewport:{width:390,height:850}});
+fallback.on('pageerror',e=>errors.push(e.message));
+await fallback.addInitScript(()=>{window.IntersectionObserver=undefined;Element.prototype.animate=()=>{throw new Error('animation unavailable');};});
+await fallback.goto('http://127.0.0.1:5174/incampus/verdant-view',{waitUntil:'networkidle'});
+assert.equal(await fallback.locator('.verdant-story__description:visible').count(),3);
+for(const id of ['vegetable-garden','herbal-garden','nakshathravanam']){
+ await fallback.locator('#'+id).scrollIntoViewIfNeeded();
+ assert.equal(await fallback.locator('#'+id+' .verdant-story__description').evaluate(e=>getComputedStyle(e).opacity),'1');
+}
+assert.equal(await fallback.locator('.verdant-story img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),true);
+await fallback.close();
+assert.deepEqual(errors,[]);
+console.log('Normal motion, heading/photo entrances, live reduced motion, trailing-slash route and animation failure fallback passed.');
+await browser.close();

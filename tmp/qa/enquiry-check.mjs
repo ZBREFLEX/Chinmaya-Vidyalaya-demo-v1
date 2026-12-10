@@ -1,0 +1,41 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser = await chromium.launch({headless:true, executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+for (const width of [1440,390]) {
+ const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:5174/',{waitUntil:'domcontentloaded'});
+ await page.locator('.navbar__enquire').click();
+ const dialog=page.getByRole('dialog');
+ await dialog.waitFor({state:'visible'});
+ assert.equal(await page.locator('#enquiry-parent').evaluate(e=>e===document.activeElement),true);
+ await page.getByRole('button',{name:'Continue to WhatsApp'}).click();
+ assert.equal(await page.locator('form.enquiry-form').evaluate(e=>e.checkValidity()),false);
+ await page.getByLabel('Parent / guardian name').fill('Anu & Raj');
+ await page.getByLabel('Parent contact number').fill('+91 9876543210');
+ await page.getByLabel('Student name',{exact:true}).fill('Maya');
+ await page.getByLabel('Class applying for').selectOption('Class 6');
+ assert.equal(await page.locator('form.enquiry-form').evaluate(e=>e.checkValidity()),true);
+ assert.equal(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+ await page.screenshot({path:`tmp/qa/enquiry-${width}.png`});
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('.navbar__enquire').evaluate(e=>e===document.activeElement),true);
+ assert.notEqual(await page.locator('body').evaluate(e=>e.style.overflow),'hidden');
+ await page.locator('.hero__actions').getByRole('button',{name:'Enquire Now'}).click();
+ const requestPromise=page.waitForRequest('https://wa.me/**');
+ await page.route('https://wa.me/**',route=>route.fulfill({status:200,contentType:'text/html',body:'WhatsApp redirect verified'}));
+ await page.getByRole('button',{name:'Continue to WhatsApp'}).click();
+ const request=await requestPromise;
+ const url=new URL(request.url());
+ assert.equal(url.pathname,'/918547193153');
+ assert.match(url.searchParams.get('text'),/Parent \/ Guardian: Anu & Raj/);
+ assert.match(url.searchParams.get('text'),/Contact number: \+91 9876543210/);
+ assert.match(url.searchParams.get('text'),/Student name: Maya/);
+ assert.match(url.searchParams.get('text'),/Admission sought for: Class 6/);
+ assert.deepEqual(errors,[]);
+ await page.close();
+ console.log(`Enquiry journey passed at ${width}px`);
+}
+await browser.close();
+

@@ -1,0 +1,10 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const page=await browser.newPage({viewport:{width:390,height:950},reducedMotion:'reduce'});
+await page.goto('http://127.0.0.1:5174/incampus/facilities#artificial-intelligence-lab',{waitUntil:'networkidle'});
+await page.locator('.fac-lab-panel:not([hidden]) button').click();
+assert.equal(await page.locator('.photo-lightbox h2').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+await page.screenshot({path:'tmp/qa/facilities-lightbox-final.png'});
+await browser.close();
+console.log('Final shared lightbox title contrast verified.');

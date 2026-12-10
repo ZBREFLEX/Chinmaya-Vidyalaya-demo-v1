@@ -1,0 +1,64 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const base='http://127.0.0.1:5174';const errors=[];
+for(const width of [1440,768,390,360]){
+ const page=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'/academics',{waitUntil:'networkidle'});
+ assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('main').count(),1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.equal(await page.locator('.academic-interactive .academic-combinations li').count(),14);
+ await page.screenshot({path:`tmp/qa/academics-opening-${width}.png`});
+ await page.getByRole('button',{name:'Humanities 7 combinations'}).click();
+ assert.equal(await page.locator('.academic-interactive .academic-combinations li').count(),7);
+ await page.getByLabel('Contains subject').selectOption('Physics');
+ assert.equal(await page.locator('.academic-interactive .academic-combinations li').count(),0);
+ await page.getByRole('button',{name:'Reset subject choices'}).click();
+ assert.equal(await page.locator('.academic-interactive .academic-combinations li').count(),14);
+ await page.goto(base+'/academics?stream=Commerce&class=12&paperStream=Science&paperYear=2021-2022&category=science&year=2023-2024#results',{waitUntil:'networkidle'});
+ assert.equal(await page.getByLabel('Academic year',{exact:true}).inputValue(),'2023-2024');
+ assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),2);
+ assert.equal(await page.locator('.academic-interactive .academic-resource').count(),1);
+ assert.equal(await page.getByLabel('Contains subject').inputValue(),'');
+ assert.equal(await page.locator('#results').evaluate(el=>el.getBoundingClientRect().top>90),true);
+ await page.locator('main').getByLabel('Student name',{exact:true}).fill('No matching name');
+ assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),0);
+ assert.equal(await page.locator('main').getByLabel('Student name',{exact:true}).evaluate(el=>el===document.activeElement),true);
+ await page.getByRole('button',{name:'Clear filters'}).click();
+ assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),8);
+ await page.getByRole('button',{name:'Show more records'}).click();
+ assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),16);
+ await page.goBack();assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),8);
+ await page.goForward();assert.equal(await page.locator('.academic-interactive .academic-table tbody tr').count(),16);
+ await page.getByLabel('Class',{exact:true}).selectOption('6');
+ assert.equal(await page.locator('.academic-interactive .academic-resource').count(),0);
+ await page.getByRole('button',{name:'Reset resources'}).click();
+ assert.equal(await page.locator('.academic-interactive .academic-resource').count(),16);
+ await page.locator('#subject-combinations').scrollIntoViewIfNeeded();await page.screenshot({path:`tmp/qa/academics-subjects-${width}.png`});
+ await page.locator('#assessment').scrollIntoViewIfNeeded();await page.screenshot({path:`tmp/qa/academics-assessment-${width}.png`});
+ await page.locator('#results').scrollIntoViewIfNeeded();await page.screenshot({path:`tmp/qa/academics-results-${width}.png`});
+ // Shared navigation, including mobile split links and six section anchors.
+ await page.evaluate(()=>scrollTo(0,0));
+ if(width<1191)await page.getByRole('button',{name:'Open menu',exact:true}).click();
+ await page.getByRole('button',{name:'Academics sections',exact:true}).click();
+ assert.equal(await page.locator('.nav-dropdown.is-open .nav-dropdown__item').count(),6);
+ await page.getByRole('link',{name:'Training Programmes',exact:false}).first().click();
+ await page.waitForTimeout(100);assert.equal(new URL(page.url()).hash,'#training-programmes');
+ assert.equal(await page.locator('#training-programmes').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ if(width===1440){
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.academic-print-only .academic-combinations li:visible').count(),27);
+  assert.equal(await page.locator('.academic-print-only .academic-table tbody tr:visible').count(),95);
+  assert.equal(await page.locator('.academic-print-url:visible').count(),17);
+  await page.pdf({path:'tmp/qa/academics-print.pdf',format:'A4',printBackground:true});
+ }
+ await page.close();console.log('Academics viewport passed',width);
+}
+const page=await browser.newPage({viewport:{width:1440,height:950}});
+page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/academics',{waitUntil:'networkidle'});
+await page.getByRole('link',{name:'Understand assessment'}).click();await page.waitForTimeout(100);
+assert.ok(await page.evaluate(()=>scrollY)>0);await page.waitForTimeout(900);
+await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+await page.close();
+assert.deepEqual(errors,[]);await browser.close();console.log('Motion and zero runtime errors passed');

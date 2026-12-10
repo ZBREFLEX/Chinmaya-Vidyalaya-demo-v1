@@ -1,0 +1,74 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const base='http://127.0.0.1:5174';
+const errors=[];
+for(const width of [1440,390]){
+ const page=await browser.newPage({viewport:{width,height:950},reducedMotion:'no-preference'});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  window.campusEntrances=[];window.campusScrolls=[];
+  const animate=Element.prototype.animate;
+  Element.prototype.animate=function(frames,options){
+   campusEntrances.push({className:this.className,facilityOpening:this.matches('.fac-opening > div:first-child'),gardenOpening:this.matches('.verdant-opening__copy'),heading:this.matches('.incampus-heading-line'),duration:options?.duration,frames});
+   return animate.call(this,frames,options);
+  };
+  const scroll=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(options){campusScrolls.push({id:this.id,behavior:options?.behavior});return scroll.call(this,options);};
+ });
+ await page.goto(base+'/incampus',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>campusEntrances.some(item=>item.heading));
+ assert.equal(await page.evaluate(()=>campusEntrances.some(item=>item.facilityOpening)),false);
+ assert.equal(await page.evaluate(()=>campusEntrances.some(item=>item.gardenOpening)),false);
+ await page.screenshot({path:`tmp/qa/campus-motion-opening-${width}.png`});
+ await page.locator('.incampus-sections').getByRole('link',{name:'Facilities',exact:true}).click();
+ await page.waitForFunction(()=>campusScrolls.some(item=>item.id==='facilities'&&item.behavior==='smooth'));
+ assert.equal(new URL(page.url()).hash,'#facilities');
+ await page.waitForFunction(()=>{const el=document.getElementById('facilities');const offset=parseFloat(getComputedStyle(document.querySelector('main')).getPropertyValue('--campus-header-offset'));return Math.abs(el.getBoundingClientRect().top-offset)<30;},{timeout:5000});
+ assert.ok(await page.evaluate(()=>campusEntrances.some(item=>item.facilityOpening)));
+ assert.equal(await page.locator('#facilities').evaluate(el=>el===document.activeElement),true);
+ await page.waitForTimeout(850);
+ await page.screenshot({path:`tmp/qa/campus-motion-facilities-${width}.png`});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ // The entry is played once, including when revisiting a section.
+ const initialCount=await page.evaluate(()=>campusEntrances.filter(item=>item.facilityOpening).length);
+ await page.locator('.fac-related').getByRole('link',{name:'Verdant View',exact:true}).click();
+ await page.waitForFunction(()=>campusEntrances.some(item=>item.gardenOpening));
+ await page.waitForTimeout(1000);
+ await page.locator('.incampus-sections').getByRole('link',{name:'Facilities',exact:true}).click();
+ await page.waitForTimeout(1200);
+ assert.equal(await page.evaluate(()=>campusEntrances.filter(item=>item.facilityOpening).length),initialCount);
+ const finder=page.getByRole('combobox',{name:'Find a facility'});
+ await finder.fill('AI lab');await page.keyboard.press('Enter');
+ await page.waitForFunction(()=>document.activeElement?.id==='artificial-intelligence-lab');
+ assert.match(await page.locator('.fac-lab-panel:not([hidden]) h5').innerText(),/Artificial Intelligence/);
+ // Live preference changes settle running entrance animations.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.effect?.target?.closest('main.incampus-page')).length),0);
+ await page.locator('.fac-related').getByRole('link',{name:'Infrastructure',exact:true}).click();
+ await page.waitForFunction(()=>campusScrolls.at(-1)?.id==='infrastructure'&&campusScrolls.at(-1)?.behavior==='instant');
+ await page.goBack();await page.waitForTimeout(150);
+ assert.equal(new URL(page.url()).hash,'#artificial-intelligence-lab');
+ assert.equal(await page.locator('main').count(),1);
+ console.log('Scroll-time entrances, smooth links, one-time playback, reduced motion and finder/history passed:',width);
+ await page.close();
+}
+const reduced=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:950}});
+reduced.on('pageerror',e=>errors.push(e.message));
+await reduced.addInitScript(()=>{window.motionCalls=0;const original=Element.prototype.animate;Element.prototype.animate=function(...args){motionCalls++;return original.apply(this,args);};});
+await reduced.goto(base+'/incampus#facilities',{waitUntil:'networkidle'});
+assert.equal(await reduced.evaluate(()=>motionCalls),0);
+assert.ok(await reduced.locator('#facilities').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.navbar__inner').getBoundingClientRect().bottom));
+await reduced.close();
+const fallback=await browser.newPage({viewport:{width:390,height:950}});
+fallback.on('pageerror',e=>errors.push(e.message));
+await fallback.addInitScript(()=>{window.IntersectionObserver=undefined;Element.prototype.animate=()=>{throw new Error('animation unavailable');};});
+await fallback.goto(base+'/incampus',{waitUntil:'networkidle'});
+assert.equal(await fallback.locator('.infra-tile').count(),9);
+assert.equal(await fallback.locator('.verdant-story__description:visible').count(),3);
+assert.equal(await fallback.locator('.fac-target').count(),10);
+assert.equal(await fallback.locator('h1').evaluate(el=>getComputedStyle(el).opacity),'1');
+await fallback.close();
+assert.deepEqual(errors,[]);
+console.log('Initial reduced-motion and animation API failure fallback passed.');
+await browser.close();
