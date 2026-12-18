@@ -6,15 +6,16 @@ import Facilities from '../Facilities/Facilities';
 import useCampusMotion from './useCampusMotion';
 import './Incampus.css';
 
-export default function Incampus() {
+export default function Incampus({ embeddedPreview = false }) {
   const page = useRef(null);
   useCampusMotion(page);
 
   useLayoutEffect(() => {
     const root = page.current;
     const header = document.querySelector('.navbar__inner');
-    const update = () => root.style.setProperty('--campus-header-offset', `${Math.max(115, header.getBoundingClientRect().height + 30)}px`);
+    const update = () => root.style.setProperty('--campus-header-offset', `${Math.max(115, (header?.getBoundingClientRect().height || 0) + 30)}px`);
     update();
+    if (!header) return undefined;
     const observer = new ResizeObserver(update);
     observer.observe(header);
     return () => observer.disconnect();
@@ -40,6 +41,13 @@ export default function Incampus() {
       const anchor = event.target.closest('a[href]');
       if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
       const url = new URL(anchor.href, window.location.href);
+      if (embeddedPreview) {
+        if (!page.current?.contains(anchor) || url.origin !== window.location.origin) return;
+        event.preventDefault();
+        const id = url.hash.slice(1);
+        if (id && campusSections.some(section => section.id === id)) restoreSection(id, true);
+        return;
+      }
       if (url.origin !== window.location.origin || url.pathname !== '/incampus') return;
       const id = url.hash.slice(1);
       if (id && !campusSections.some(section => section.id === id)) return;

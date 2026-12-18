@@ -10,7 +10,7 @@ import { transferCertificateDocuments } from '../../content/cbseTransferCertific
 import './MandatoryDisclosure.css';
 import './DisclosureDocuments.css';
 
-export default function MandatoryDisclosure({ section = 'disclosure' }) {
+export default function MandatoryDisclosure({ section = 'disclosure', sectionId }) {
   const isTextBooks = section === 'text-books';
   const isDeclaration = section === 'declarations';
   const isAffiliation = section === 'affiliation';
@@ -85,7 +85,7 @@ export default function MandatoryDisclosure({ section = 'disclosure' }) {
   }, [cbseDocuments]);
 
   return (
-    <div className="cbse-page">
+    <div className="cbse-page" id={sectionId}>
       <div className="cbse-hero">
         <div className="container">
           <nav className="cbse-breadcrumb" aria-label="Breadcrumb">

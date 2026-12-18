@@ -15,6 +15,17 @@ async function fetchJson(endpoint) {
 }
 
 export const publicApi = {
+  getWebsiteContent: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/public/website-content`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return {};
+      const json = await res.json();
+      return json.success && json.content ? json.content : {};
+    } catch (err) {
+      console.warn('[publicApi] Failed to fetch website content:', err.message);
+      return {};
+    }
+  },
   getStaff: () => fetchJson('/public/staff'),
   getAchievements: () => fetchJson('/public/achievements?limit=100'),
   getResults: () => fetchJson('/public/results?limit=100'),

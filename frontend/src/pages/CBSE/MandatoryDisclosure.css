@@ -4,6 +4,8 @@
   color: #526674;
 }
 
+.cbse-combined-page > .cbse-page[id] { scroll-margin-top: 110px; }
+
 /* Hero & Opening Section */
 .cbse-hero {
   position: relative;

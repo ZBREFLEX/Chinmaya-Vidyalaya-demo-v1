@@ -16,7 +16,7 @@ function ArchiveImage({ photo, eager = false, className = '' }) {
   return <img className={className} src={photo.preview} srcSet={`${photo.thumbnail} ${photo.thumbnailWidth}w, ${photo.preview} ${photo.previewWidth}w`} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 45vw, 540px" width={photo.width} height={photo.height} alt={photo.alt || photo.altText || ''} loading={eager ? 'eager' : 'lazy'} />;
 }
 
-export default function CampusLife() {
+export default function CampusLife({ embeddedPreview = false }) {
   const [state, setState] = useState(() => readLifeState(window.location.search));
   const [dbStories, setDbStories] = useState([]);
   const [dbEvents, setDbEvents] = useState([]);
@@ -105,7 +105,11 @@ export default function CampusLife() {
   const update = (patch, replace = false, hash = '#campus-stories') => {
     const next = { ...state, ...patch };
     const url = lifeUrl(next, hash);
-    if (url !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    if (embeddedPreview) {
+      const nextUrl = new URL(url, location.origin);
+      const previewUrl = `${location.pathname}${nextUrl.search}${nextUrl.hash}`;
+      if (previewUrl !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', previewUrl);
+    } else if (url !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', url);
     setState(next);
   };
   const closeReader = () => {
@@ -115,8 +119,9 @@ export default function CampusLife() {
 
   useLayoutEffect(() => {
     const header = document.querySelector('.navbar__inner');
-    const updateOffset = () => root.current?.style.setProperty('--life-offset', `${Math.max(115, header.getBoundingClientRect().height + 28)}px`);
+    const updateOffset = () => root.current?.style.setProperty('--life-offset', `${Math.max(115, (header?.getBoundingClientRect().height || 0) + 28)}px`);
     updateOffset();
+    if (!header) return undefined;
     if (typeof ResizeObserver !== 'function') { window.addEventListener('resize', updateOffset); return () => window.removeEventListener('resize', updateOffset); }
     const observer = new ResizeObserver(updateOffset); observer.observe(header);
     return () => observer.disconnect();
@@ -143,6 +148,17 @@ export default function CampusLife() {
       const anchor = event.target.closest('a[href]');
       if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
       const url = new URL(anchor.href, location.href);
+      if (embeddedPreview) {
+        if (!root.current?.contains(anchor) || url.origin !== location.origin || !/^\/campus-life\/?$/.test(url.pathname)) return;
+        event.preventDefault();
+        const next = readLifeState(url.search);
+        if (next.story && !anchor.closest('.campus-reader')) setReturnTarget(anchor);
+        const destination = `${location.pathname}${url.search}${url.hash}`;
+        if (destination !== `${location.pathname}${location.search}${location.hash}`) history.pushState(next.story ? { campusLifeReader: true } : null, '', destination);
+        setState(next);
+        if (!next.story) scrollSection(url.hash, true);
+        return;
+      }
       if (url.origin !== location.origin || !/^\/campus-life\/?$/.test(url.pathname)) return;
       event.preventDefault();
       const next = readLifeState(url.search);

@@ -24,7 +24,7 @@ export default function FacilityFinder({ onSelect }) {
     if (!open) return;
     const position = () => {
       const rect = root.current.querySelector('.fac-finder__field').getBoundingClientRect();
-      const headerBottom = document.querySelector('.navbar__inner').getBoundingClientRect().bottom;
+      const headerBottom = document.querySelector('.navbar__inner')?.getBoundingClientRect().bottom || 0;
       const above = rect.top - Math.max(16, headerBottom + 12);
       const below = window.innerHeight - rect.bottom - 20;
       const side = below < 260 && above > below ? 'above' : 'below';

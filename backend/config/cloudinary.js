@@ -14,6 +14,7 @@ export const CLOUDINARY_FOLDERS = {
   results: 'chinmaya/results',
   'campus-stories': 'chinmaya/campus-stories',
   events: 'chinmaya/event-gallery',
+  website: 'chinmaya/website',
 };
 
 export const ALLOWED_MODULES = Object.keys(CLOUDINARY_FOLDERS);

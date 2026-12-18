@@ -64,6 +64,23 @@ export async function uploadImageToCloudinary(buffer, module) {
   };
 }
 
+export async function uploadVideoToCloudinary(buffer, module) {
+  const isMp4 = buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp';
+  const isWebm = buffer.length > 4 && buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (!isMp4 && !isWebm) throw Object.assign(new Error('File signature not recognised. Upload an MP4 or WEBM video.'), { status: 400 });
+  const folder = CLOUDINARY_FOLDERS[module];
+  if (!folder) throw Object.assign(new Error(`Unknown module: ${module}`), { status: 400 });
+  const publicId = `${folder}/${uuidv4()}`;
+  const result = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ public_id: publicId, folder, overwrite: false, resource_type: 'video' }, (error, uploaded) => {
+      if (error) return reject(error);
+      resolve(uploaded);
+    });
+    stream.end(buffer);
+  });
+  return { url: result.secure_url, publicId: result.public_id, format: result.format, width: result.width, height: result.height, resourceType: 'video' };
+}
+
 /**
  * Verify that a publicId belongs to our school Cloudinary folders before allowing deletion.
  */

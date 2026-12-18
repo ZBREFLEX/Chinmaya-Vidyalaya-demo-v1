@@ -1,4 +1,4 @@
-import cloudinary from '../config/cloudinary.js';
+import cloudinary, { CLOUDINARY_FOLDERS } from '../config/cloudinary.js';
 import { isOwnedPublicId } from './cloudinaryUpload.js';
 
 /**
@@ -35,4 +35,33 @@ export async function deleteCloudinaryImage(publicId) {
 export async function deleteCloudinaryImages(images = []) {
   const cloudinaryImages = images.filter(img => img.storageType === 'cloudinary' && img.publicId);
   return Promise.all(cloudinaryImages.map(img => deleteCloudinaryImage(img.publicId)));
+}
+
+function getWebsiteAssetFromUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  const segments = url.pathname.split('/').filter(Boolean).map(segment => decodeURIComponent(segment));
+  if (url.hostname !== 'res.cloudinary.com' || segments[0] !== process.env.CLOUDINARY_CLOUD_NAME) return null;
+  const resourceType = segments[1];
+  if (!['image', 'video'].includes(resourceType) || segments[2] !== 'upload') return null;
+  const versionIndex = segments.findIndex((segment, index) => index >= 3 && /^v\d+$/.test(segment));
+  if (versionIndex < 0) return null;
+  const assetPath = segments.slice(versionIndex + 1);
+  if (!assetPath.length) return null;
+  const last = assetPath.pop().replace(/\.[^.]+$/, '');
+  const publicId = [...assetPath, last].join('/');
+  const websiteFolder = `${CLOUDINARY_FOLDERS.website}/`;
+  if (!publicId.startsWith(websiteFolder) || !isOwnedPublicId(publicId)) return null;
+  return { publicId, resourceType };
+}
+
+/** Delete only uploaded media from this site's website folder, identified by its Cloudinary delivery URL. */
+export async function deleteWebsiteMediaByUrls(urls = []) {
+  const assets = [...new Set(urls)].map(url => ({ url, asset: getWebsiteAssetFromUrl(url) }));
+  return Promise.all(assets.map(async ({ url, asset }) => {
+    if (!asset) return { url, deleted: false, skipped: true, reason: 'not_an_owned_website_asset' };
+    const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType, invalidate: true });
+    if (result.result !== 'ok' && result.result !== 'not found') throw new Error(`Cloudinary did not delete ${asset.publicId}: ${result.result || 'unknown result'}`);
+    return { url, publicId: asset.publicId, deleted: result.result === 'ok', result: result.result };
+  }));
 }

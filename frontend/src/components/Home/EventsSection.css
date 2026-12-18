@@ -79,3 +79,12 @@
 .event-details__facts div::before { font-size: 1.1rem; }
 @media (max-width: 760px) { .event-details__facts dd { font-size: 1rem; } }
 
+.event-details__thumbnails button { position: relative; display: block; flex: 0 0 92px; width: 92px; height: 68px; padding: 0; border: 1px solid #d4e6f2; border-radius: 8px; background: #f4f9fc; overflow: hidden; cursor: pointer; }
+.event-details__thumbnails button img, .event-details__thumbnails button video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.event-details__thumbnails button span { position: absolute; right: 4px; bottom: 4px; padding: 2px 5px; border-radius: 4px; background: #102b5ae8; color: #fff; font-size: .65rem; }
+.event-details__thumbnails button.is-active { outline: 3px solid #0789b7; outline-offset: 1px; }
+.event-media-stage-image { object-fit: contain !important; }
+.event-media-empty { display: grid; place-items: center; min-height: 220px; border: 1px dashed #9bb8ca; border-radius: 12px; color: #526674; font-size: .9rem; }
+@media (max-width: 1050px) { .website-editor-media-controls { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .event-details__thumbnails button { width: 100%; height: auto; aspect-ratio: 1.2; } }
+

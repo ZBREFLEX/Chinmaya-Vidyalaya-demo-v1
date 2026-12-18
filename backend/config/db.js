@@ -13,7 +13,7 @@ export const connectDB = async () => {
     const mongoURI = process.env.MONGODB_URI;
 
     if (!mongoURI) {
-      console.error('Database connection failed: MONGODB_URI is not defined in environment variables');
+      console.error('Database connection failed: MONGODB_URI is missing. Create backend/.env from backend/.env.example and set a valid MongoDB Atlas URI.');
       process.exit(1);
     }
 

@@ -15,7 +15,7 @@ function RecognitionImage({ photo, eager = false }) {
   }
   return <img src={photo.thumbnail} srcSet={`${photo.thumbnail} ${photo.thumbnailWidth}w, ${photo.preview} ${photo.previewWidth}w`} sizes="(max-width:700px) 90vw, 380px" width={photo.width} height={photo.height} loading={eager ? 'eager' : 'lazy'} alt={photo.alt || photo.altText || ''} />;
 }
-export default function Achievements() {
+export default function Achievements({ embeddedPreview = false }) {
   const root = useRef(null), grid = useRef(null), active = useRef('');
   const [state, setState] = useState(() => readAchievementState(location.search));
   const [dbAchievements, setDbAchievements] = useState([]);
@@ -93,7 +93,13 @@ export default function Achievements() {
   const selected = lookupList.find(a => a.id === state.achievement || a.slug === state.achievement) || achievementById[state.achievement];
   const href = achievement => achievementUrl({ ...state, achievement: achievement.slug || achievement.id });
   const update = (patch, replace = false) => {
-    const next = { ...state, ...patch }; history[replace ? 'replaceState' : 'pushState'](null, '', achievementUrl(next)); setState(next);
+    const next = { ...state, ...patch };
+    if (embeddedPreview) {
+      const nextUrl = new URL(achievementUrl(next), location.origin);
+      const previewUrl = `${location.pathname}${nextUrl.search}${nextUrl.hash}`;
+      if (previewUrl !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', previewUrl);
+    } else history[replace ? 'replaceState' : 'pushState'](null, '', achievementUrl(next));
+    setState(next);
   };
   const close = () => { if (history.state?.achievementReader) history.back(); else update({ achievement: '' }, true); };
   useEffect(() => {
@@ -128,6 +134,16 @@ export default function Achievements() {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target.closest('a[href]'); if (!anchor || anchor.target) return;
       const url = new URL(anchor.href, location.href);
+      if (embeddedPreview) {
+        if (!root.current?.contains(anchor) || url.origin !== location.origin) return;
+        if (!/^\/achievements\/?$/.test(url.pathname)) { event.preventDefault(); return; }
+        event.preventDefault(); const next = readAchievementState(url.search);
+        if (next.achievement) setReturnTo(anchor);
+        const destination = `${location.pathname}${url.search}${url.hash}`;
+        if (destination !== `${location.pathname}${location.search}${location.hash}`) history.pushState(next.achievement ? { achievementReader: true } : null, '', destination);
+        setState(next); if (!next.achievement) { if (url.hash) scroll(url.hash, true); else window.scrollTo({ top: 0, behavior: 'instant' }); }
+        return;
+      }
       if (url.origin !== location.origin || !/^\/achievements\/?$/.test(url.pathname)) return;
       event.preventDefault(); const next = readAchievementState(url.search);
       if (next.achievement) setReturnTo(anchor);

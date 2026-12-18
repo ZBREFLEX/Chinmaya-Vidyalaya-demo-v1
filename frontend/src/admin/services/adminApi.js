@@ -74,6 +74,18 @@ export const adminApi = {
     fd.append('image', file);
     return upload(`/admin/uploads/images?module=${encodeURIComponent(module)}`, fd);
   },
+  uploadWebsiteMedia: (file) => {
+    const fd = new FormData();
+    fd.append('media', file);
+    return upload('/admin/uploads/media', fd);
+  },
+  deleteWebsiteMedia: (urls) => request('/admin/uploads/media', { method: 'DELETE', body: { urls }, auth: true }),
+
+  websiteContent: {
+    get: () => request('/admin/website-content', { auth: true }),
+    saveDraft: (content) => request('/admin/website-content/draft', { method: 'PUT', body: { content }, auth: true }),
+    publish: () => request('/admin/website-content/publish', { method: 'POST', auth: true }),
+  },
 
   // Resource endpoints
   staff: crud('/admin/staff'),

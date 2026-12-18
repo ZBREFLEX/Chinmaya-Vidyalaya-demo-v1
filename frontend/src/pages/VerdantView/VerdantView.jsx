@@ -35,8 +35,9 @@ export default function VerdantView({ embedded = false }) {
   useLayoutEffect(() => {
     const root = page.current;
     const header = document.querySelector('.navbar__inner');
-    const updateOffset = () => root.style.setProperty('--verdant-header-offset', `${Math.max(112, header.getBoundingClientRect().height + 28)}px`);
+    const updateOffset = () => root.style.setProperty('--verdant-header-offset', `${Math.max(112, (header?.getBoundingClientRect().height || 0) + 28)}px`);
     updateOffset();
+    if (!header) return undefined;
     const observer = new ResizeObserver(updateOffset);
     observer.observe(header);
     return () => observer.disconnect();

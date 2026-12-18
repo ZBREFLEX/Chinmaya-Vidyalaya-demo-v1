@@ -1,6 +1,8 @@
 import asyncHandler from '../utils/asyncHandler.js';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload.js';
+import { uploadVideoToCloudinary } from '../utils/cloudinaryUpload.js';
 import { ALLOWED_MODULES } from '../config/cloudinary.js';
+import { deleteWebsiteMediaByUrls } from '../utils/cloudinaryDelete.js';
 
 /**
  * POST /api/admin/uploads/images
@@ -28,4 +30,23 @@ export const uploadImage = asyncHandler(async (req, res) => {
     message: 'Image uploaded successfully',
     image: result,
   });
+});
+
+export const uploadWebsiteMedia = asyncHandler(async (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: 'Choose an image or video file to upload.' });
+  const isVideo = req.file.mimetype.startsWith('video/');
+  if (!isVideo && req.file.size > 5 * 1024 * 1024) return res.status(400).json({ success: false, message: 'Images must be 5 MB or smaller.' });
+  const result = isVideo
+    ? await uploadVideoToCloudinary(req.file.buffer, 'website')
+    : await uploadImageToCloudinary(req.file.buffer, 'website');
+  res.status(201).json({ success: true, message: 'Media uploaded successfully.', media: { ...result, type: isVideo ? 'video' : 'image' } });
+});
+
+export const deleteWebsiteMedia = asyncHandler(async (req, res) => {
+  const urls = req.body?.urls;
+  if (!Array.isArray(urls) || urls.length > 30 || urls.some(url => typeof url !== 'string' || url.length > 2000)) {
+    return res.status(400).json({ success: false, message: 'Provide up to 30 media URLs to delete.' });
+  }
+  const results = await deleteWebsiteMediaByUrls(urls);
+  res.json({ success: true, message: 'Website media deletion completed.', results });
 });

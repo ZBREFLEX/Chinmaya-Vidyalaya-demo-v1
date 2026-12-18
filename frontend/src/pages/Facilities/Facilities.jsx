@@ -73,8 +73,9 @@ export default function Facilities({ embedded = false }) {
   useLayoutEffect(() => {
     const root = page.current;
     const header = document.querySelector('.navbar__inner');
-    const update = () => root.style.setProperty('--fac-header-offset', `${Math.max(114, header.getBoundingClientRect().height + 30)}px`);
+    const update = () => root.style.setProperty('--fac-header-offset', `${Math.max(114, (header?.getBoundingClientRect().height || 0) + 30)}px`);
     update();
+    if (!header) return undefined;
     const resize = new ResizeObserver(update);
     resize.observe(header);
     return () => resize.disconnect();

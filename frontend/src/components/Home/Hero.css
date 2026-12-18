@@ -5,7 +5,7 @@
 .hero__copy { position: relative; z-index: 1; width: 35%; margin-left: 6.2%; padding: clamp(60px, 5.5vw, 100px) 0 48px; }
 .hero .eyebrow { margin: 0 0 20px; font-size: clamp(9px, .72vw, 12px); letter-spacing: .25em; white-space: nowrap; }
 .hero h1 { font-size: clamp(50px, 4.1vw, 78px); line-height: 1.04; font-weight: 650; letter-spacing: -.04em; }
-.hero h1 span { color: var(--color-primary-dark); }
+.hero h1 .hero-title-accent { color: var(--color-primary-dark); }
 .hero__description { max-width: 465px; margin: 22px 0 26px; font-size: clamp(16px, 1.24vw, 21px); line-height: 1.5; }
 .hero__actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .hero__actions .button { font-size: clamp(12px, .9vw, 15px); padding: 15px 27px; min-height: 54px; }

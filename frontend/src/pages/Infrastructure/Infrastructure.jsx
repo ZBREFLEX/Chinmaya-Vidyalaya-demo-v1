@@ -90,8 +90,9 @@ export default function Infrastructure({ embedded = false }) {
   useLayoutEffect(() => {
     const inner = document.querySelector('.navbar__inner');
     const root = page.current;
-    const updateOffset = () => root.style.setProperty('--infra-header-offset', `${Math.max(110, inner.getBoundingClientRect().height + 28)}px`);
+    const updateOffset = () => root.style.setProperty('--infra-header-offset', `${Math.max(110, (inner?.getBoundingClientRect().height || 0) + 28)}px`);
     updateOffset();
+    if (!inner) return undefined;
     const observer = new ResizeObserver(updateOffset);
     observer.observe(inner);
     return () => observer.disconnect();

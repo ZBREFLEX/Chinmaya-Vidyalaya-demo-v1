@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { content, streams, categories, defaultState, readAcademicState, academicQuery, matchingResults } from '../../content/academicsModel';
 import { whatsappNumber } from '../../config/contact';
+import { useWebsiteEditor, useWebsiteValue } from '../../content/SiteContentContext';
 import './Academics.css';
 
-const subjects = [...new Set(content.combinations.flatMap(c => c.subjects))].sort();
 const classLabels = { 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'XI', 12: 'XII' };
 const assessmentAreas = [
   { title: 'Scholastic', text: 'Three periodic tests, half-yearly examination (VI–VIII), annual examination, notebook submission and subject enrichment activities.' },
@@ -17,6 +17,29 @@ function CombinationRows({ rows }) {
     <p>{c.subjects.map((subject, i) => <span key={i}>{subject}{i < c.subjects.length - 1 && <b aria-hidden="true"> / </b>}</span>)}</p>
   </li>)}</ol>;
 }
+function renumberCombinations(items) {
+  const counts = {};
+  return items.map(item => {
+    counts[item.stream] = (counts[item.stream] || 0) + 1;
+    return { ...item, number: counts[item.stream] };
+  });
+}
+function CombinationEditor({ rows, onChange, onAdd }) {
+  const update = (index, patch) => {
+    const next = [...rows];
+    next[index] = { ...next[index], ...patch };
+    onChange(renumberCombinations(next));
+  };
+  return <div className="academic-combinations-editor">
+    <div className="academic-combinations-editor__toolbar"><p>Edit each combination below. Enter one subject per line.</p><button type="button" disabled={rows.length >= 100} onClick={onAdd}>+ Add combination</button></div>
+    <div className="academic-combinations-editor__table-wrap"><table><thead><tr><th>No.</th><th>Stream</th><th>Subjects</th><th>Action</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.id}>
+      <th scope="row">{String(row.number).padStart(2, '0')}</th>
+      <td><select aria-label={`Stream for combination ${row.number}`} value={row.stream} onChange={event => update(index, { stream: event.target.value })}>{streams.map(stream => <option key={stream}>{stream}</option>)}</select></td>
+      <td><textarea aria-label={`Subjects for combination ${row.number}`} rows="3" value={row.subjects.join('\n')} onChange={event => update(index, { subjects: event.target.value.split(/\r?\n/).map(subject => subject.trim()).filter(Boolean) })} /></td>
+      <td><button className="academic-combinations-editor__delete" type="button" onClick={() => onChange(renumberCombinations(rows.filter((_, i) => i !== index)))}>Delete</button></td>
+    </tr>)}</tbody></table></div>
+  </div>;
+}
 function ResultTable({ rows, caption }) {
   return <table className="academic-table"><caption>{caption}</caption><thead><tr><th scope="col">Academic year</th><th scope="col">Student name</th><th scope="col">Percentage</th></tr></thead><tbody>{rows.map(r => <tr key={r.id}><td>{r.year}</td><th scope="row">{r.name}</th><td>{r.percentage}%</td></tr>)}</tbody></table>;
 }
@@ -28,8 +51,20 @@ function ResourceLink({ resource }) {
   </a>;
 }
 
-export default function Academics() {
-  const [state, setState] = useState(() => readAcademicState(window.location.search));
+export default function Academics({ embeddedPreview = false, combinationsEditMode = false, onAddCombination }) {
+  const savedCombinations = useWebsiteValue('academic_combinations', content.combinations);
+  const editor = useWebsiteEditor();
+  const combinationRecords = Array.isArray(savedCombinations) ? savedCombinations : content.combinations;
+  const combinationRecordsRef = useRef(combinationRecords);
+  combinationRecordsRef.current = combinationRecords;
+  const subjects = [...new Set(combinationRecords.flatMap(c => c.subjects))].sort();
+  const stateFromSearch = search => {
+    const next = readAcademicState(search);
+    const requestedSubject = new URLSearchParams(search).get('subject');
+    if (requestedSubject && combinationRecordsRef.current.some(item => item.subjects.includes(requestedSubject))) next.subject = requestedSubject;
+    return next;
+  };
+  const [state, setState] = useState(() => stateFromSearch(window.location.search));
   const { stream: selectedStream, category: selectedCategory } = state;
   const root = useRef(null);
   const comboList = useRef(null);
@@ -50,29 +85,36 @@ export default function Academics() {
   const update = (patch, { replace = false, hash = window.location.hash } = {}) => {
     const next = { ...state, ...patch };
     const url = `/academics${academicQuery(next)}${hash}`;
-    if (url !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    if (!embeddedPreview && url !== `${location.pathname}${location.search}${location.hash}`) history[replace ? 'replaceState' : 'pushState'](null, '', url);
     setState(next);
   };
 
   useLayoutEffect(() => {
     const header = document.querySelector('.navbar__inner');
-    const resize = () => root.current?.style.setProperty('--academic-offset', `${Math.max(115, header.getBoundingClientRect().height + 28)}px`);
+    const resize = () => root.current?.style.setProperty('--academic-offset', `${Math.max(115, (header?.getBoundingClientRect().height || 0) + 28)}px`);
     resize();
+    if (!header) return undefined;
     const observer = new ResizeObserver(resize); observer.observe(header);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const restore = () => { setState(readAcademicState(location.search)); scrollToSection(location.hash.slice(1)); };
+    const restore = () => { setState(stateFromSearch(location.search)); scrollToSection(location.hash.slice(1)); };
     const follow = event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target.closest('a[href]');
       if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
       const url = new URL(anchor.href, location.href);
+      if (embeddedPreview && url.origin === location.origin) {
+        if (!root.current?.contains(anchor)) return;
+        event.preventDefault();
+        if (url.hash) scrollToSection(url.hash.slice(1), true);
+        return;
+      }
       if (url.origin !== location.origin || !/^\/academics\/?$/.test(url.pathname)) return;
       event.preventDefault();
       if (`${location.pathname}${location.search}${location.hash}` !== `${url.pathname}${url.search}${url.hash}`) history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
-      setState(readAcademicState(url.search)); scrollToSection(url.hash.slice(1), true);
+      setState(stateFromSearch(url.search)); scrollToSection(url.hash.slice(1), true);
     };
     restore();
     window.addEventListener('popstate', restore); window.addEventListener('hashchange', restore);
@@ -121,7 +163,7 @@ export default function Academics() {
     return () => { window.removeEventListener('beforeprint', openForPrint); window.removeEventListener('afterprint', restoreDetails); };
   }, []);
 
-  const combinations = content.combinations.filter(c => c.stream === state.stream && (!state.subject || c.subjects.includes(state.subject)));
+  const combinations = combinationRecords.filter(c => c.stream === state.stream && (!state.subject || c.subjects.includes(state.subject)));
   const papers = content.resources.filter(r => (!state.class || r.class === state.class) && (!state.paperStream || r.stream === state.paperStream));
   const results = matchingResults(state);
   const years = [...new Set(content.results.filter(r => r.category === state.category).map(r => r.year))];
@@ -143,12 +185,12 @@ export default function Academics() {
 
     <section id="subject-combinations" className="academic-explorer academic-section" tabIndex={-1} aria-labelledby="subjects-title"><div className="academic-shell">
       <div className="academic-section-heading"><p className="eyebrow">02 / Class XI subject combinations</p><h2 id="subjects-title">Find a combination<br />that speaks to you.</h2><p>Explore the Class XI subject choices across Science, Commerce and Humanities. Confirm current availability with the school before applying.</p></div>
-      <div className="academic-interactive">
-        <div className="academic-streams" role="group" aria-label="Choose a stream" style={{ '--stream-index': streams.indexOf(state.stream) }}>{streams.map(stream => <button key={stream} aria-pressed={state.stream === stream} onClick={() => update({ stream, subject: '' }, { hash: '#subject-combinations' })}>{stream}<small>{content.combinations.filter(c => c.stream === stream).length} combinations</small></button>)}</div>
+      {combinationsEditMode && editor ? <CombinationEditor rows={combinationRecords} onChange={rows => editor.update('academic_combinations', rows)} onAdd={onAddCombination} /> : <div className="academic-interactive">
+        <div className="academic-streams" role="group" aria-label="Choose a stream" style={{ '--stream-index': streams.indexOf(state.stream) }}>{streams.map(stream => <button key={stream} aria-pressed={state.stream === stream} onClick={() => update({ stream, subject: '' }, { hash: '#subject-combinations' })}>{stream}<small>{combinationRecords.filter(c => c.stream === stream).length} combinations</small></button>)}</div>
         <div className="academic-controls"><label>Contains subject<select aria-label="Contains subject" value={state.subject} onChange={e => update({ subject: e.target.value })}><option value="">All subjects</option>{subjects.map(s => <option key={s}>{s}</option>)}</select></label><button className="academic-reset" onClick={() => update({ stream: 'Science', subject: '' })}>Reset subject choices</button><p role="status">{combinations.length} {state.stream} combinations</p></div>
         <div ref={comboList}><CombinationRows rows={combinations} />{!combinations.length && <p className="academic-empty">No combinations match this subject in {state.stream}. Select another subject or reset your choices.</p>}</div>
-      </div>
-      <div className="academic-print-only">{streams.map(stream => <div key={stream}><h3>{stream}</h3><CombinationRows rows={content.combinations.filter(c => c.stream === stream)} /></div>)}</div>
+      </div>}
+      <div className="academic-print-only">{streams.map(stream => <div key={stream}><h3>{stream}</h3><CombinationRows rows={combinationRecords.filter(c => c.stream === stream)} /></div>)}</div>
       <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="academic-text-link">Enquire about subject choices <span aria-hidden="true">↗</span><span className="sr-only"> on WhatsApp (opens in a new tab)</span></a>
     </div></section>
 

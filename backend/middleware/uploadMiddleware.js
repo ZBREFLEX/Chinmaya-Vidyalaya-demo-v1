@@ -23,11 +23,22 @@ export const uploadSingle = multer({
   fileFilter,
 }).single('image');
 
+const MEDIA_MIME_TYPES = [...ALLOWED_MIME_TYPES, 'video/mp4', 'video/webm'];
+export const uploadSingleMedia = multer({
+  storage,
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter(_req, file, cb) {
+    if (MEDIA_MIME_TYPES.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Choose a JPG, PNG, WEBP, MP4 or WEBM file.'), false);
+  },
+}).single('media');
+
 // Error-handling wrapper so multer errors become structured API responses.
 export function handleUploadErrors(err, _req, res, next) {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ success: false, message: 'Image exceeds the 5 MB size limit.' });
+      const isMediaUpload = _req.path?.includes('/uploads/media');
+      return res.status(400).json({ success: false, message: isMediaUpload ? 'Media file exceeds the 100 MB size limit.' : 'Image exceeds the 5 MB size limit.' });
     }
     return res.status(400).json({ success: false, message: `Upload error: ${err.message}` });
   }

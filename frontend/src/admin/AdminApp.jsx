@@ -6,6 +6,13 @@ import ProtectedAdminRoute from './components/ProtectedAdminRoute';
 import AdminLayout from './layout/AdminLayout';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminWebsitePreview from './pages/AdminWebsitePreview';
+import AdminAcademicsPreview from './pages/AdminAcademicsPreview';
+import AdminCbsePreview from './pages/AdminCbsePreview';
+import AdminCampusLifePreview from './pages/AdminCampusLifePreview';
+import AdminIncampusPreview from './pages/AdminIncampusPreview';
+import AdminAchievementsPreview from './pages/AdminAchievementsPreview';
+import AdminAdmissionsPreview from './pages/AdminAdmissionsPreview';
 import PlaceholderPage from './pages/PlaceholderPage';
 import StaffManagement from './pages/StaffManagement';
 import AchievementsAdmin from './pages/AchievementsAdmin';
@@ -17,6 +24,13 @@ import './admin.css';
 
 const PAGE_MAP = {
   '/admin/dashboard': AdminDashboard,
+  '/admin/website-preview': AdminWebsitePreview,
+  '/admin/academics-preview': AdminAcademicsPreview,
+  '/admin/cbse-preview': AdminCbsePreview,
+  '/admin/campus-life-preview': AdminCampusLifePreview,
+  '/admin/incampus-preview': AdminIncampusPreview,
+  '/admin/achievements-preview': AdminAchievementsPreview,
+  '/admin/admissions-preview': AdminAdmissionsPreview,
   '/admin/staff': StaffManagement,
   '/admin/achievements': AchievementsAdmin,
   '/admin/results': ResultsAdmin,

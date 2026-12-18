@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { protect, authorize } from '../middleware/authMiddleware.js';
-import { uploadSingle, handleUploadErrors } from '../middleware/uploadMiddleware.js';
-import { uploadImage } from '../controllers/uploadController.js';
+import { uploadSingle, uploadSingleMedia, handleUploadErrors } from '../middleware/uploadMiddleware.js';
+import { uploadImage, uploadWebsiteMedia, deleteWebsiteMedia } from '../controllers/uploadController.js';
 import { getAdminStaff, getAdminStaffById, createStaff, updateStaff, deleteStaff } from '../controllers/staffController.js';
 import { getAdminAchievements, getAdminAchievementById, createAchievement, updateAchievement, deleteAchievement } from '../controllers/achievementController.js';
 import { getAdminResults, getAdminResultById, createResult, updateResult, deleteResult } from '../controllers/resultController.js';
 import { getAdminCampusStories, getAdminCampusStoryById, createCampusStory, updateCampusStory, deleteCampusStory } from '../controllers/campusStoryController.js';
 import { getAdminEvents, getAdminEventById, createEvent, updateEvent, deleteEvent } from '../controllers/eventController.js';
+import { getAdminWebsiteContent, saveWebsiteDraft, publishWebsiteDraft } from '../controllers/websiteContentController.js';
 
 const router = Router();
 
@@ -15,6 +16,11 @@ router.use(protect);
 
 // ─── Image Upload ────────────────────────────────────────────────────────────
 router.post('/uploads/images', uploadSingle, handleUploadErrors, uploadImage);
+router.post('/uploads/media', uploadSingleMedia, handleUploadErrors, uploadWebsiteMedia);
+router.delete('/uploads/media', deleteWebsiteMedia);
+router.get('/website-content', getAdminWebsiteContent);
+router.put('/website-content/draft', saveWebsiteDraft);
+router.post('/website-content/publish', publishWebsiteDraft);
 
 // ─── Staff ───────────────────────────────────────────────────────────────────
 router.route('/staff').get(getAdminStaff).post(createStaff);

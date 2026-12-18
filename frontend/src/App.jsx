@@ -3,9 +3,11 @@ import Navbar from './components/layout/Navbar';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer';
 import EnquiryProvider from './components/enquiry/EnquiryProvider';
+import { PublishedVisualContent } from './content/SiteContentContext';
 import Incampus from './pages/Incampus/Incampus';
 import Academics from './pages/Academics/Academics';
 import MandatoryDisclosure from './pages/CBSE/MandatoryDisclosure';
+import CombinedCbseDisclosure from './pages/CBSE/CombinedCbseDisclosure';
 import Contact from './pages/Contact/Contact';
 import Admissions from './pages/Admissions/Admissions';
 const CampusLife = lazy(() => import('./pages/CampusLife/CampusLife'));
@@ -102,11 +104,12 @@ export default function App() {
       ) : currentPage === 'cbse-transfer-certificate' ? (
         <MandatoryDisclosure key="transfer-certificate" section="transfer-certificate" />
       ) : currentPage === 'cbse-disclosure' ? (
-        <MandatoryDisclosure />
+        <CombinedCbseDisclosure />
       ) : (
         <Home />
       )}
       <Footer currentPage={currentPage} />
+      <PublishedVisualContent page={currentPage} />
     </EnquiryProvider>
   );
 }
