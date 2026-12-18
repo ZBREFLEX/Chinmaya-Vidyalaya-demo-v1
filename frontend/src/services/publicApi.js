@@ -1,6 +1,10 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+import { API_BASE, API_CONFIG_ERROR } from './apiConfig';
 
 async function fetchJson(endpoint) {
+  if (!API_BASE) {
+    console.error(`[publicApi] ${API_CONFIG_ERROR}`);
+    return null;
+  }
   try {
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: { Accept: 'application/json' },
@@ -16,6 +20,10 @@ async function fetchJson(endpoint) {
 
 export const publicApi = {
   getWebsiteContent: async () => {
+    if (!API_BASE) {
+      console.error(`[publicApi] ${API_CONFIG_ERROR}`);
+      return {};
+    }
     try {
       const res = await fetch(`${API_BASE}/public/website-content`, { headers: { Accept: 'application/json' } });
       if (!res.ok) return {};

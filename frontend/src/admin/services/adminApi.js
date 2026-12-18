@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+import { API_BASE, API_CONFIG_ERROR } from '../../services/apiConfig';
 
 // Temporary strategy: bearer JWT kept in sessionStorage (cleared when the tab closes).
 // Cross-site HttpOnly cookies (Vercel -> Render) need SameSite=None + CSRF handling, so they are deferred.
@@ -17,6 +17,7 @@ export class ApiError extends Error {
 }
 
 async function request(path, { method = 'GET', body, auth = false } = {}) {
+  if (!API_BASE) throw new ApiError(API_CONFIG_ERROR, 0);
   const headers = { Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
   if (auth) {
@@ -36,6 +37,7 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
 
 // Multipart upload helper (does not set Content-Type so the browser sets the boundary)
 async function upload(path, formData) {
+  if (!API_BASE) throw new ApiError(API_CONFIG_ERROR, 0);
   const headers = { Accept: 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
