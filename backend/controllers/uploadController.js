@@ -1,8 +1,10 @@
 import asyncHandler from '../utils/asyncHandler.js';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload.js';
 import { uploadVideoToCloudinary } from '../utils/cloudinaryUpload.js';
+import { uploadPdfToCloudinary } from '../utils/cloudinaryUpload.js';
 import { ALLOWED_MODULES } from '../config/cloudinary.js';
 import { deleteWebsiteMediaByUrls } from '../utils/cloudinaryDelete.js';
+import WebsiteContent from '../models/WebsiteContent.js';
 
 /**
  * POST /api/admin/uploads/images
@@ -39,7 +41,21 @@ export const uploadWebsiteMedia = asyncHandler(async (req, res) => {
   const result = isVideo
     ? await uploadVideoToCloudinary(req.file.buffer, 'website')
     : await uploadImageToCloudinary(req.file.buffer, 'website');
+  if (req.body?.purpose === 'campus-gallery') {
+    const website = await WebsiteContent.findOneAndUpdate(
+      { key: 'main' },
+      { $addToSet: { websiteMediaPendingDeletes: result.url } },
+      { upsert: true, setDefaultsOnInsert: true },
+    );
+    if (!website) throw new Error('Could not register uploaded Campus Life media for cleanup tracking.');
+  }
   res.status(201).json({ success: true, message: 'Media uploaded successfully.', media: { ...result, type: isVideo ? 'video' : 'image' } });
+});
+
+export const uploadCbsePdf = asyncHandler(async (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: 'Choose a PDF file to upload.' });
+  const pdf = await uploadPdfToCloudinary(req.file.buffer, req.file.originalname);
+  res.status(201).json({ success: true, message: 'CBSE PDF uploaded successfully.', pdf });
 });
 
 export const deleteWebsiteMedia = asyncHandler(async (req, res) => {
@@ -48,5 +64,6 @@ export const deleteWebsiteMedia = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Provide up to 30 media URLs to delete.' });
   }
   const results = await deleteWebsiteMediaByUrls(urls);
-  res.json({ success: true, message: 'Website media deletion completed.', results });
+  const failures = results.filter(result => result.failed);
+  res.status(failures.length ? 207 : 200).json({ success: !failures.length, message: failures.length ? 'Some media could not be deleted and should be retried.' : 'Website media deletion completed.', results });
 });

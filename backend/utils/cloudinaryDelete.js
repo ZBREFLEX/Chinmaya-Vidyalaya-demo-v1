@@ -37,6 +37,16 @@ export async function deleteCloudinaryImages(images = []) {
   return Promise.all(cloudinaryImages.map(img => deleteCloudinaryImage(img.publicId)));
 }
 
+export async function deleteCbsePdfFromCloudinary(publicId) {
+  const folder = `${CLOUDINARY_FOLDERS['cbse-documents']}/`;
+  if (typeof publicId !== 'string' || !publicId.startsWith(folder) || !publicId.toLowerCase().endsWith('.pdf') || !isOwnedPublicId(publicId)) {
+    throw new Error('Refused to delete a PDF outside the CBSE Cloudinary folder.');
+  }
+  const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'raw', invalidate: true });
+  if (result.result !== 'ok' && result.result !== 'not found') throw new Error(`Cloudinary did not delete ${publicId}: ${result.result || 'unknown result'}`);
+  return { publicId, deleted: result.result === 'ok', result: result.result };
+}
+
 function getWebsiteAssetFromUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }
@@ -55,13 +65,22 @@ function getWebsiteAssetFromUrl(value) {
   return { publicId, resourceType };
 }
 
+export function websiteMediaPublicIdFromUrl(url) {
+  return getWebsiteAssetFromUrl(url)?.publicId || null;
+}
+
 /** Delete only uploaded media from this site's website folder, identified by its Cloudinary delivery URL. */
 export async function deleteWebsiteMediaByUrls(urls = []) {
   const assets = [...new Set(urls)].map(url => ({ url, asset: getWebsiteAssetFromUrl(url) }));
   return Promise.all(assets.map(async ({ url, asset }) => {
     if (!asset) return { url, deleted: false, skipped: true, reason: 'not_an_owned_website_asset' };
-    const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType, invalidate: true });
-    if (result.result !== 'ok' && result.result !== 'not found') throw new Error(`Cloudinary did not delete ${asset.publicId}: ${result.result || 'unknown result'}`);
-    return { url, publicId: asset.publicId, deleted: result.result === 'ok', result: result.result };
+    try {
+      const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType, invalidate: true });
+      if (result.result !== 'ok' && result.result !== 'not found') throw new Error(`Cloudinary did not delete ${asset.publicId}: ${result.result || 'unknown result'}`);
+      return { url, publicId: asset.publicId, deleted: result.result === 'ok', result: result.result };
+    } catch (error) {
+      console.error(`[Cloudinary] Website media deletion failed for ${asset.publicId}:`, error.message);
+      return { url, publicId: asset.publicId, deleted: false, failed: true, error: error.message };
+    }
   }));
 }

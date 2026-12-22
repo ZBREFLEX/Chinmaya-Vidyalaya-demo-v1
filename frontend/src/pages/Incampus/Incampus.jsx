@@ -4,6 +4,7 @@ import Infrastructure from '../Infrastructure/Infrastructure';
 import VerdantView from '../VerdantView/VerdantView';
 import Facilities from '../Facilities/Facilities';
 import useCampusMotion from './useCampusMotion';
+import { SiteEditable } from '../../content/SiteContentContext';
 import './Incampus.css';
 
 export default function Incampus({ embeddedPreview = false }) {
@@ -66,10 +67,10 @@ export default function Incampus({ embeddedPreview = false }) {
   return <main id="main" className="incampus-page" ref={page} tabIndex={-1}>
     <header className="incampus-opening">
       <nav aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Incampus</span></nav>
-      <p className="eyebrow">Incampus</p>
-      <h1><span className="incampus-heading-line">A place to learn,</span><span className="incampus-heading-line"><em>grow and belong.</em></span></h1>
-      <p>Explore the spaces, gardens and everyday support that make up life at Chinmaya Vidyalaya.</p>
-      <nav className="incampus-sections" aria-label="Incampus sections">{campusSections.map(section => <a href={`#${section.id}`} key={section.id}>{section.name}<span aria-hidden="true">↓</span></a>)}</nav>
+      <SiteEditable id="visual.page.incampus.text.1" type="text" value="Incampus"><p className="eyebrow">Incampus</p></SiteEditable>
+      <SiteEditable id="visual.page.incampus.text.2" type="text" value="A place to learn, grow and belong."><h1><span className="incampus-heading-line">A place to learn,</span><span className="incampus-heading-line"><em>grow and belong.</em></span></h1></SiteEditable>
+      <SiteEditable id="visual.page.incampus.text.3" type="text" value="Explore the spaces, gardens and everyday support that make up life at Chinmaya Vidyalaya."><p>Explore the spaces, gardens and everyday support that make up life at Chinmaya Vidyalaya.</p></SiteEditable>
+      <nav className="incampus-sections" aria-label="Incampus sections">{campusSections.map((section, index) => <SiteEditable id={`visual.page.incampus.button.${index + 1}`} type="button" key={section.id} value={{ text: section.name, href: `#${section.id}` }}><a href={`#${section.id}`}>{section.name}<span aria-hidden="true">↓</span></a></SiteEditable>)}</nav>
     </header>
     <Infrastructure embedded />
     <VerdantView embedded />

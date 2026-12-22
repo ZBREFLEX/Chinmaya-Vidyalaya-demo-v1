@@ -12,11 +12,20 @@ function AcademicsPreviewSurface() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [focusCombinationId, setFocusCombinationId] = useState('');
+  const [focusResourceId, setFocusResourceId] = useState('');
+  const [focusResultId, setFocusResultId] = useState('');
   const rows = editor.getValue('academic_combinations', academicContent.combinations);
+  const resources = editor.getValue('academic_resources', academicContent.resources).map(({ source, ...resource }) => resource);
+  const results = editor.getValue('academic_results', academicContent.results).map(({ source, sourceYear, ...result }) => result);
 
   const save = async publish => {
     const incomplete = rows.find(row => !row.subjects.length || row.subjects.some(subject => !subject.trim()));
     if (incomplete) { setError(`Combination ${incomplete.number} needs at least one subject.`); setStatus(''); return; }
+    const incompleteResource = publish && resources.find(resource => !resource.title.trim() || !/^https?:\/\//i.test(resource.url));
+    if (incompleteResource) { setError(`“${incompleteResource.title || 'Untitled resource'}” needs a title and a valid HTTP or HTTPS URL before publishing.`); setStatus(''); return; }
+    const incompleteResult = publish && results.find(result => !result.name.trim() || !result.year.trim() || !result.percentage || !/^\d{1,3}(\.\d{1,2})?$/.test(result.percentage) || Number(result.percentage) > 100);
+    if (incompleteResult) { setError(`“${incompleteResult.name || 'Untitled student record'}” needs a name, academic year and percentage from 0 to 100 before publishing.`); setStatus(''); return; }
     setBusy(true); setError(''); setStatus('');
     try {
       await adminApi.websiteContent.saveDraft(editor.draft);
@@ -24,6 +33,38 @@ function AcademicsPreviewSurface() {
       setStatus(publish ? 'Subject combinations saved and published.' : 'Draft saved.');
     } catch (reason) {
       setError(reason.message || 'Could not save the subject combinations.');
+    } finally { setBusy(false); }
+  };
+  const addResource = async () => {
+    if (busy || resources.length >= 100) return;
+    const id = `resource-${Date.now()}-${resources.length}`;
+    const next = [...resources, { id, class: '6', stream: '', year: '', title: '', kind: 'document', url: '', unavailable: false }];
+    const nextDraft = { ...editor.draft, academic_resources: next };
+    setFocusResourceId(id);
+    editor.update('academic_resources', next);
+    setBusy(true); setError(''); setStatus('');
+    try {
+      await adminApi.websiteContent.saveDraft(nextDraft);
+      editor.setDraft(nextDraft);
+      setStatus('Resource added to the draft.');
+    } catch (reason) {
+      setError(reason.message || 'Could not add the resource to the draft.');
+    } finally { setBusy(false); }
+  };
+  const addResult = async () => {
+    if (busy || results.length >= 500) return;
+    const id = `result-${Date.now()}-${results.length}`;
+    const next = [...results, { id, category: 'class-x', year: '', name: '', percentage: '' }];
+    const nextDraft = { ...editor.draft, academic_results: next };
+    setFocusResultId(id);
+    editor.update('academic_results', next);
+    setBusy(true); setError(''); setStatus('');
+    try {
+      await adminApi.websiteContent.saveDraft(nextDraft);
+      editor.setDraft(nextDraft);
+      setStatus('Result row added to the draft.');
+    } catch (reason) {
+      setError(reason.message || 'Could not add the result row to the draft.');
     } finally { setBusy(false); }
   };
   const addCombination = async () => {
@@ -36,8 +77,10 @@ function AcademicsPreviewSurface() {
       return { ...row, number: counts[row.stream] };
     });
     counts.Science = (counts.Science || 0) + 1;
-    next.push({ id: `combination-${Date.now()}-${rows.length}`, stream: 'Science', number: counts.Science, subjects: ['English'] });
+    const id = `combination-${Date.now()}-${rows.length}`;
+    next.push({ id, stream: 'Science', number: counts.Science, subjects: ['English'] });
     const nextDraft = { ...editor.draft, academic_combinations: next };
+    setFocusCombinationId(id);
     editor.update('academic_combinations', next);
     setBusy(true); setError(''); setStatus('');
     try {
@@ -58,7 +101,7 @@ function AcademicsPreviewSurface() {
       </div>
       {(error || status) && <p className={error ? 'academics-preview-toolbar__message is-error' : 'academics-preview-toolbar__message'} role={error ? 'alert' : 'status'}>{error || status}</p>}
     </div>
-    <Academics embeddedPreview combinationsEditMode={editMode} onAddCombination={addCombination} />
+    <Academics embeddedPreview combinationsEditMode={editMode} resourcesEditMode={editMode} resultsEditMode={editMode} combinationFocusId={focusCombinationId} resourceFocusId={focusResourceId} resultFocusId={focusResultId} onAddCombination={addCombination} onAddResource={addResource} onAddResult={addResult} />
     <Footer currentPage="academics" />
   </div>;
 }

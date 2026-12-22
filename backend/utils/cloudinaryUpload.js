@@ -81,6 +81,25 @@ export async function uploadVideoToCloudinary(buffer, module) {
   return { url: result.secure_url, publicId: result.public_id, format: result.format, width: result.width, height: result.height, resourceType: 'video' };
 }
 
+export async function uploadPdfToCloudinary(buffer, originalName = 'document.pdf') {
+  if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    throw Object.assign(new Error('The selected file is not a valid PDF.'), { status: 400 });
+  }
+  const folder = CLOUDINARY_FOLDERS['cbse-documents'];
+  const baseName = originalName.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'document';
+  // Cloudinary prepends `folder` to raw public IDs. Keep only the filename here
+  // so the delivery URL contains the CBSE folder exactly once.
+  const publicId = `${uuidv4()}-${baseName}.pdf`;
+  const result = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ public_id: publicId, folder, overwrite: false, resource_type: 'raw' }, (error, uploaded) => {
+      if (error) return reject(error);
+      resolve(uploaded);
+    });
+    stream.end(buffer);
+  });
+  return { url: result.secure_url, publicId: result.public_id, fileName: originalName, bytes: result.bytes };
+}
+
 /**
  * Verify that a publicId belongs to our school Cloudinary folders before allowing deletion.
  */

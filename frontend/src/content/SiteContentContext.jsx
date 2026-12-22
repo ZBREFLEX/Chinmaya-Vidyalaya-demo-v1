@@ -12,7 +12,9 @@ const isEnquiryModalListId = id => id === 'enquiry_modal_classes';
 const isEventMediaListId = id => /^event\.[a-zA-Z0-9:_-]+\.media$/.test(id);
 const isEventEditableId = id => /^event\.[a-zA-Z0-9:_-]+\.(heading|category|title|venue|date|time|description|registration)$/.test(id);
 const isAchievementEditableId = id => /^achievement\.\d+\.(title|detail|image)$/.test(id);
-const isEditableContentId = id => id === 'hero_heading' || id === 'events_enabled' || id === 'home_achievements' || id === 'academic_combinations' || isImageContentId(id) || isAchievementEditableId(id) || isHeroButtonId(id) || isEnquiryModalTextId(id) || isEnquiryModalListId(id) || isEventMediaListId(id) || isEventEditableId(id);
+const isCampusLifeEditableId = id => /^campus\.life\.(text|button)\.[a-z0-9-]+$/.test(id);
+const isIncampusEditableId = id => /^visual\.page\.(incampus|contact)\.(text|button|image)\.\d+$/.test(id);
+const isEditableContentId = id => id === 'hero_heading' || id === 'events_enabled' || id === 'home_achievements' || id === 'academic_combinations' || id === 'academic_resources' || id === 'academic_results' || id === 'cbse_documents' || id === 'campus_life_stories' || id === 'campus_life_page' || isCampusLifeEditableId(id) || isIncampusEditableId(id) || isImageContentId(id) || isAchievementEditableId(id) || isHeroButtonId(id) || isEnquiryModalTextId(id) || isEnquiryModalListId(id) || isEventMediaListId(id) || isEventEditableId(id);
 
 export function SiteContentProvider({ children }) {
   const [published, setPublished] = useState({});
@@ -49,7 +51,7 @@ export function usePublishedWebsiteContent() { return useContext(SiteContentCont
 export function SiteEditable({ id, type = 'text', value, children, className = '', renderValue = true }) {
   const editor = useContext(WebsiteEditorContext);
   const published = useContext(SiteContentContext) || {};
-  if (!((id === 'hero_heading' && type === 'text') || (isEnquiryModalTextId(id) && type === 'text') || (isAchievementEditableId(id) && id.endsWith('.image') && type === 'image') || (isAchievementEditableId(id) && !id.endsWith('.image') && type === 'text') || (isHeroButtonId(id) && type === 'button') || (isEventEditableId(id) && id.endsWith('.registration') && type === 'button') || (isEventEditableId(id) && !id.endsWith('.registration') && type === 'text') || (isEnquiryModalListId(id) && type === 'list') || (type === 'image' && isImageContentId(id)))) return children;
+  if (!((id === 'hero_heading' && type === 'text') || (isCampusLifeEditableId(id) && ((id.includes('.text.') && type === 'text') || (id.includes('.button.') && type === 'button'))) || (isIncampusEditableId(id) && ((id.includes('.text.') && type === 'text') || (id.includes('.button.') && type === 'button') || (id.includes('.image.') && type === 'image'))) || (isEnquiryModalTextId(id) && type === 'text') || (isAchievementEditableId(id) && id.endsWith('.image') && type === 'image') || (isAchievementEditableId(id) && !id.endsWith('.image') && type === 'text') || (isHeroButtonId(id) && type === 'button') || (isEventEditableId(id) && id.endsWith('.registration') && type === 'button') || (isEventEditableId(id) && !id.endsWith('.registration') && type === 'text') || (isEnquiryModalListId(id) && type === 'list') || (type === 'image' && isImageContentId(id)))) return children;
   if (!isValidElement(children)) return children;
   const target = children;
   const fallback = value ?? (type === 'button' ? { text: typeof target.props.children === 'string' ? target.props.children : '', href: target.props.href || '' } : type === 'image' ? { src: target.props.src, alt: target.props.alt || '' } : target.props.children);
@@ -69,7 +71,10 @@ export function SiteEditable({ id, type = 'text', value, children, className = '
   const nextProps = {};
   nextProps['data-website-content-id'] = id;
   if (type === 'text' && renderValue && typeof currentValue === 'string') nextProps.children = currentValue;
-  if (type === 'image' && currentValue && typeof currentValue === 'object') nextProps.src = currentValue.src || target.props.src;
+  if (type === 'image' && currentValue && typeof currentValue === 'object') {
+    if (currentValue.src) nextProps.src = currentValue.src;
+    if (currentValue.src && currentValue.src !== target.props.src) nextProps.srcSet = undefined;
+  }
   if (type === 'image' && currentValue && typeof currentValue === 'object') nextProps.alt = currentValue.alt ?? target.props.alt;
   if (type === 'button' && currentValue && typeof currentValue === 'object') {
     if ('href' in target.props && currentValue.href) nextProps.href = currentValue.href;

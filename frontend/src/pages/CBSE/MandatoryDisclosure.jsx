@@ -1,22 +1,37 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { cbseDocuments as disclosureDocuments } from '../../content/cbseDisclosure';
-import { affiliationDocuments } from '../../content/cbseAffiliation';
-import { accreditationDocuments } from '../../content/cbseAccreditation';
-import { declarationDocuments } from '../../content/cbseDeclarations';
-import { cbseCurriculum, textBookDocuments } from '../../content/cbseTextBooks';
+import { cbseCurriculum } from '../../content/cbseTextBooks';
 import { schoolPhone } from '../../config/contact';
-import { transferCertificateDocuments } from '../../content/cbseTransferCertificates';
+import { defaultCbseDocuments } from '../../content/cbseModel';
+import { useWebsiteValue } from '../../content/SiteContentContext';
+import '../../admin/components/AdminRecordCards.css';
 
 import './MandatoryDisclosure.css';
 import './DisclosureDocuments.css';
 
-export default function MandatoryDisclosure({ section = 'disclosure', sectionId }) {
+function CbseDocumentEditor({ section, rows, onChange, onAdd, onUpload, onDelete, uploadingId }) {
+  const update = (id, patch) => onChange(rows.map(row => row.id === id && row.section === section ? { ...row, ...patch } : row));
+  return <div className="adm-record-editor cbse-document-editor">
+    <div className="adm-record-editor__toolbar"><p>Edit the document details shown in this section. Keep each PDF URL pointed at a valid public file.</p><button type="button" onClick={() => onAdd(section)}>+ Add document</button></div>
+    <div className="adm-record-editor__list">{rows.map((doc, index) => <details className="adm-record-editor__card" key={`${doc.section}:${doc.id}`}>
+      <summary><span className="adm-record-editor__badge">PDF</span><span className="adm-record-editor__summary-copy"><strong>{doc.title || 'Untitled document'}</strong><small>{doc.category || 'No category'} | {doc.fileName || (doc.fileUrl ? 'PDF attached' : 'No PDF attached')} | {doc.fileSize || 'Size not entered'}</small></span><span className="adm-record-editor__expand">Edit document <span aria-hidden="true">v</span></span></summary>
+      <div className="adm-record-editor__body"><div className="adm-record-editor__fields"><label className="adm-record-editor__wide">Document title<input aria-label={`Title for document ${index + 1}`} value={doc.title || ''} placeholder="Document title" onChange={event => update(doc.id, { title: event.target.value })} /></label><label>Category<input aria-label={`Category for document ${index + 1}`} value={doc.category || ''} placeholder="Category" onChange={event => update(doc.id, { category: event.target.value })} /></label><label>Download name<input aria-label={`Download name for document ${index + 1}`} value={doc.downloadName || ''} placeholder="document.pdf" onChange={event => update(doc.id, { downloadName: event.target.value, fileName: event.target.value })} /></label><label>File size<input aria-label={`File size for document ${index + 1}`} value={doc.fileSize || ''} placeholder="PDF" onChange={event => update(doc.id, { fileSize: event.target.value })} /></label><label className="adm-record-editor__wide">Description<textarea aria-label={`Description for document ${index + 1}`} rows="3" value={doc.description || ''} placeholder="Brief description" onChange={event => update(doc.id, { description: event.target.value })} /></label></div>
+      <section className="adm-record-editor__file"><strong>PDF file</strong><small>{doc.fileUrl || 'No PDF attached yet.'}</small><div className="adm-record-editor__file-actions"><label className="adm-record-editor__upload"><input type="file" accept="application/pdf,.pdf" disabled={uploadingId === doc.id} onChange={event => { const file = event.target.files?.[0]; if (file) onUpload(section, doc.id, file); event.target.value = ''; }} />{uploadingId === doc.id ? 'Uploading PDF...' : doc.fileUrl ? 'Replace PDF' : 'Choose PDF'}</label><span>{doc.fileName || (doc.fileUrl ? 'Current PDF attached' : 'No PDF uploaded')}</span></div></section>
+      <div className="adm-record-editor__actions"><button className="adm-record-editor__delete" type="button" onClick={() => onDelete(section, doc.id)}>Delete document</button></div></div>
+    </details>)}</div>
+  </div>;
+}
+
+export default function MandatoryDisclosure({ section = 'disclosure', sectionId, editMode = false, onDocumentsChange, onAddDocument, onUploadDocument, onDeleteDocument, uploadingDocumentId }) {
   const isTextBooks = section === 'text-books';
   const isDeclaration = section === 'declarations';
   const isAffiliation = section === 'affiliation';
   const isAccreditation = section === 'accreditation';
   const isTransferCertificate = section === 'transfer-certificate';
-  const cbseDocuments = isTransferCertificate ? transferCertificateDocuments : isTextBooks ? textBookDocuments : isDeclaration ? declarationDocuments : isAccreditation ? accreditationDocuments : isAffiliation ? affiliationDocuments : disclosureDocuments;
+  const savedDocuments = useWebsiteValue('cbse_documents', defaultCbseDocuments);
+  const allDocuments = Array.isArray(savedDocuments) ? savedDocuments : defaultCbseDocuments;
+  const cbseDocuments = useMemo(() => allDocuments.filter(document => document.section === section), [allDocuments, section]);
+  const visibleDocuments = useMemo(() => cbseDocuments.filter(document => document.title && document.fileUrl), [cbseDocuments]);
+  const changeSectionDocuments = sectionRows => onDocumentsChange?.([...allDocuments.filter(document => document.section !== section), ...sectionRows]);
   const [activeDoc, setActiveDoc] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -26,14 +41,14 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
 
   // Extract categories for filter tabs
   const categories = useMemo(() => {
-    const set = new Set(cbseDocuments.map(d => d.category));
+    const set = new Set(visibleDocuments.map(d => d.category));
     return ['All', ...Array.from(set)];
-  }, [cbseDocuments]);
+  }, [visibleDocuments]);
 
   // Filter documents based on query and category
   const filteredDocuments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return cbseDocuments.filter(doc => {
+    return visibleDocuments.filter(doc => {
       const matchesCategory = selectedCategory === 'All' || doc.category === selectedCategory;
       const matchesSearch = !q ||
         doc.title.toLowerCase().includes(q) ||
@@ -42,7 +57,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
         doc.fileName.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [searchQuery, selectedCategory, cbseDocuments]);
+  }, [searchQuery, selectedCategory, visibleDocuments]);
 
   // Open PDF modal and reflect in URL
   const openPdf = (doc) => {
@@ -97,12 +112,12 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
           </nav>
 
           <div className="cbse-hero__content">
-            <p className="eyebrow">{isTextBooks ? 'CBSE · Learning resources' : isDeclaration ? 'CBSE · School declarations' : 'CBSE Regulatory Compliance · Appendix IX'}</p>
+            <p className="eyebrow">{isTextBooks ? 'CBSE Â· Learning resources' : isDeclaration ? 'CBSE Â· School declarations' : 'CBSE Regulatory Compliance Â· Appendix IX'}</p>
             <h1 className="cbse-hero__title">
               {isTransferCertificate ? <>Transfer <em>Certificates.</em></> : isTextBooks ? <>Text Books & <em>Curriculum.</em></> : isDeclaration ? <>School <em>Declarations.</em></> : isAccreditation ? <>CBSE <em>Accreditation.</em></> : isAffiliation ? <>CBSE <em>Affiliation.</em></> : <>Mandatory <em>Public Disclosure.</em></>}
             </h1>
             <p className="cbse-hero__lead">
-              {isTransferCertificate ? 'Browse and view the school’s transfer certificate records. Select a record to read it in the viewer.' : isTextBooks ? 'Browse the school’s textbook list for the academic year 2026–2027, or visit the CBSE Academic website for the linked curriculum. View the book list below or download a copy.' : isDeclaration ? 'Read the school’s declarations on homework, single-shift operation and science practicals, alongside the textbook list for 2026–2027. Select a document to view the original signed copy or download it.' : isAccreditation ? 'Browse school information and staff records, including non-teaching staff and primary and nursery teaching staff lists for 2025–2026. Select a document below to read it or download a copy.' : isAffiliation ? 'Browse our affiliation supporting documents, governing body record, textbook list, land document, affidavits and sample transfer certificate. Select a document below to read it or download a copy.' : <>In accordance with the directives of the Central Board of Secondary Education (CBSE),
+              {isTransferCertificate ? 'Browse and view the schoolâ€™s transfer certificate records. Select a record to read it in the viewer.' : isTextBooks ? 'Browse the schoolâ€™s textbook list for the academic year 2026â€“2027, or visit the CBSE Academic website for the linked curriculum. View the book list below or download a copy.' : isDeclaration ? 'Read the schoolâ€™s declarations on homework, single-shift operation and science practicals, alongside the textbook list for 2026â€“2027. Select a document to view the original signed copy or download it.' : isAccreditation ? 'Browse school information and staff records, including non-teaching staff and primary and nursery teaching staff lists for 2025â€“2026. Select a document below to read it or download a copy.' : isAffiliation ? 'Browse our affiliation supporting documents, governing body record, textbook list, land document, affidavits and sample transfer certificate. Select a document below to read it or download a copy.' : <>In accordance with the directives of the Central Board of Secondary Education (CBSE),
               Chinmaya Vidyalaya Kolazhy maintains complete transparency by making all statutory certificates,
               affiliation orders, safety reports, academic calendars, and governance records publicly available.</>}
             </p>
@@ -118,7 +133,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
               </div>
               <div className="cbse-stat">
                 <dt>Public Records</dt>
-                <dd>{cbseDocuments.length} {cbseDocuments.length === 1 ? 'Document' : 'Documents'}</dd>
+                <dd>{visibleDocuments.length} {visibleDocuments.length === 1 ? 'Document' : 'Documents'}</dd>
               </div>
               <div className="cbse-stat">
                 <dt>Format</dt>
@@ -130,6 +145,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
       </div>
 
       <main id="main" className="cbse-main container">
+        {editMode ? <CbseDocumentEditor section={section} rows={cbseDocuments} onChange={changeSectionDocuments} onAdd={onAddDocument} onUpload={onUploadDocument} onDelete={onDeleteDocument} uploadingId={uploadingDocumentId} /> : <>
         <section className="cbse-controls-bar" aria-label="Filter and search documents">
           <div className="cbse-search-box">
             <label htmlFor={searchInputId} className="sr-only">Search disclosure documents</label>
@@ -142,7 +158,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
                 id={searchInputId}
                 type="search"
                 className="cbse-search-input"
-                placeholder="Search documents by title, keyword or category…"
+                placeholder="Search documents by title, keyword or categoryâ€¦"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -153,7 +169,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search text"
                 >
-                  ✕
+                  âœ•
                 </button>
               )}
             </div>
@@ -175,9 +191,9 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
 
           <div className="cbse-status-row" aria-live="polite">
             <span className="cbse-count-text">
-              Showing <strong>{filteredDocuments.length}</strong> of {cbseDocuments.length} documents
+              Showing <strong>{filteredDocuments.length}</strong> of {visibleDocuments.length} documents
               {selectedCategory !== 'All' && <span> in <em>{selectedCategory}</em></span>}
-              {searchQuery && <span> matching “{searchQuery}”</span>}
+              {searchQuery && <span> matching â€œ{searchQuery}â€</span>}
             </span>
             {(searchQuery || selectedCategory !== 'All') && (
               <button
@@ -201,7 +217,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
               <path d="M14 2v6h6M9 15h6M9 11h6" fill="none" stroke="#a2bcc9" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
             <h3>No matching documents found</h3>
-            <p>We couldn't find any documents matching “{searchQuery}”. Please check your spelling or clear the filter.</p>
+            <p>We couldn't find any documents matching â€œ{searchQuery}â€. Please check your spelling or clear the filter.</p>
             <button
               type="button"
               className="button button--outline"
@@ -210,7 +226,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
                 setSelectedCategory('All');
               }}
             >
-              View all {cbseDocuments.length} documents
+              View all {visibleDocuments.length} documents
             </button>
           </div>
         ) : (
@@ -228,7 +244,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
                   {isOpen && <>
                     <p className="cbse-document__description">{doc.description}</p>
                     <div className="cbse-pdf-shell">
-                      <div className="cbse-document__toolbar"><span><strong>PDF document</strong>{doc.category} · {doc.fileSize}</span>{!isTransferCertificate && <div><a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><a href={doc.fileUrl} download={doc.downloadName}>Download PDF ↓</a></div>}</div>
+                      <div className="cbse-document__toolbar"><span><strong>PDF document</strong>{doc.category} Â· {doc.fileSize}</span>{!isTransferCertificate && <div><a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">Open in new tab â†—</a><a href={doc.fileUrl} download={doc.downloadName}>Download PDF â†“</a></div>}</div>
                       <iframe key={doc.id} className="cbse-document__viewer" src={`${doc.fileUrl}#toolbar=0&navpanes=0&pagemode=none&view=FitH&zoom=page-width`} title={doc.title} width="100%" height="900" />
                     </div>
                     <p className="cbse-document__hint">Scroll inside the document to read all pages. {!isTransferCertificate && <>If the preview is unavailable, <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">open the PDF in a new tab</a>.</>}</p>
@@ -238,20 +254,21 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
             })}
           </div>
         )}
+        </>}
 
         {isTextBooks && <section className="cbse-notice" aria-labelledby="cbse-curriculum-title">
           <div className="cbse-notice__content">
             <h2 id="cbse-curriculum-title">{cbseCurriculum.title}</h2>
             <p>{cbseCurriculum.description}</p>
-            <a className="button button--outline" href={cbseCurriculum.url} target="_blank" rel="noopener noreferrer">View CBSE Curriculum <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+            <a className="button button--outline" href={cbseCurriculum.url} target="_blank" rel="noopener noreferrer">View CBSE Curriculum <span aria-hidden="true">â†—</span><span className="sr-only"> (opens in a new tab)</span></a>
           </div>
         </section>}
 
         {isDeclaration && <section className="cbse-notice" aria-labelledby="declaration-results-title">
           <div className="cbse-notice__content">
             <h2 id="declaration-results-title">Results archive</h2>
-            <p>Explore the school’s examination results in our Academics section.</p>
-            <a className="button button--outline" href="/academics#results">View results archive <span aria-hidden="true">↗</span></a>
+            <p>Explore the schoolâ€™s examination results in our Academics section.</p>
+            <a className="button button--outline" href="/academics#results">View results archive <span aria-hidden="true">â†—</span></a>
           </div>
         </section>}
 
@@ -265,7 +282,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId 
           <div className="cbse-notice__content">
             <h3>Authenticity & Office Verification</h3>
             <p>
-              {isTextBooks ? 'The textbook PDF is the school’s supplied 2026–2027 list. Curriculum resources open on the official CBSE Academic website.' : isDeclaration ? 'The PDFs on this page are the supplied school declarations and textbook list. Please contact the school office for enquiries or verification.' : <>All certificates and records displayed on this page are authentic digital copies of the original documents issued by the
+              {isTextBooks ? 'The textbook PDF is the schoolâ€™s supplied 2026â€“2027 list. Curriculum resources open on the official CBSE Academic website.' : isDeclaration ? 'The PDFs on this page are the supplied school declarations and textbook list. Please contact the school office for enquiries or verification.' : <>All certificates and records displayed on this page are authentic digital copies of the original documents issued by the
               respective Government departments, educational authorities, and statutory bodies. Original physical records are available
               for inspection at the Vidyalaya Administrative Office during regular school hours.</>}
             </p>

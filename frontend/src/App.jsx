@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer';
+import FloatingSocialBar from './components/layout/FloatingSocialBar';
 import EnquiryProvider from './components/enquiry/EnquiryProvider';
 import { PublishedVisualContent } from './content/SiteContentContext';
 import Incampus from './pages/Incampus/Incampus';
@@ -77,6 +78,7 @@ export default function App() {
     <EnquiryProvider>
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar currentPage={currentPage} />
+      <FloatingSocialBar />
       {currentPage === 'achievements' ? (
         <Suspense fallback={<main id="main" className="container"><p>Loading Achievements…</p></main>}>
           <Achievements />

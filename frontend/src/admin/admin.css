@@ -1,4 +1,4 @@
-﻿/* Admin console styles. All selectors are prefixed .adm- so the public site is unaffected. */
+/* Admin console styles. All selectors are prefixed .adm- so the public site is unaffected. */
 .adm-shell, .adm-login, .adm-splash { --adm-bg: #f4f8fb; --adm-line: var(--color-border, #dde5ec); --adm-ink: var(--color-heading, #143449); --adm-accent: var(--color-action, #14758d); --adm-sidebar: 260px; font-family: 'Segoe UI', Arial, sans-serif; color: #526674; }
 .adm-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .adm-spinner { width: 18px; height: 18px; border: 2px solid #c5eaf5; border-top-color: var(--adm-accent); border-radius: 50%; animation: adm-spin .7s linear infinite; display: inline-block; }
@@ -185,7 +185,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .adm-sidebar, .adm-spinner { transition: none; animation-duration: 2s; } }
 
-/* â”€â”€â”€ New admin CSS utilities appended for CMS modules â”€â”€â”€ */
+/* ─── New admin CSS utilities appended for CMS modules ─── */
 
 /* Group nav (Achievements, Campus Life) */
 .adm-nav-group-btn { justify-content: flex-start; }
@@ -378,6 +378,9 @@
 .website-editor:not(.is-preview-only) button.website-editable-target { cursor: pointer; }
 .website-editor-floating-toolbar { position: fixed; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 9px; border: 1px solid #e5b300; border-radius: 8px; background: #ffdf54; color: #263540; box-shadow: 0 4px 14px #142b3b2e; font-size: .7rem; font-weight: 700; }
 .website-editor-floating-toolbar button { border: 0; border-radius: 5px; padding: 6px 9px; background: #143449; color: #fff; font: inherit; cursor: pointer; }
+.website-editor-floating-toolbar .website-editor-floating-toolbar__delete { background: #9a3038; }
+.website-editor-floating-toolbar button:disabled { opacity: .55; cursor: wait; }
+.incampus-image-removed { display: grid; place-items: center; width: 100%; min-height: 110px; padding: 14px; border: 2px dashed #e5b300; border-radius: 8px; background: #fff8d6; color: #634f00; font: 700 .8rem/1.4 inherit; cursor: pointer; }
 .website-editor-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; background: #102d3d66; }
 .website-editor-dialog { width: min(100%, 470px); max-height: min(90vh, 760px); overflow-y: auto; padding: 22px; border: 1px solid #dce5eb; border-radius: 15px; background: #fff; box-shadow: 0 20px 60px #102d3d40; }
 .website-editor-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }

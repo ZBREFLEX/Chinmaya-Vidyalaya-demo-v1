@@ -76,10 +76,16 @@ export const adminApi = {
     fd.append('image', file);
     return upload(`/admin/uploads/images?module=${encodeURIComponent(module)}`, fd);
   },
-  uploadWebsiteMedia: (file) => {
+  uploadWebsiteMedia: (file, purpose) => {
     const fd = new FormData();
     fd.append('media', file);
+    if (purpose) fd.append('purpose', purpose);
     return upload('/admin/uploads/media', fd);
+  },
+  uploadCbsePdf: (file) => {
+    const fd = new FormData();
+    fd.append('pdf', file);
+    return upload('/admin/uploads/cbse-pdfs', fd);
   },
   deleteWebsiteMedia: (urls) => request('/admin/uploads/media', { method: 'DELETE', body: { urls }, auth: true }),
 
@@ -87,6 +93,7 @@ export const adminApi = {
     get: () => request('/admin/website-content', { auth: true }),
     saveDraft: (content) => request('/admin/website-content/draft', { method: 'PUT', body: { content }, auth: true }),
     publish: () => request('/admin/website-content/publish', { method: 'POST', auth: true }),
+    deleteCbseDocument: (body) => request('/admin/website-content/cbse-documents', { method: 'DELETE', body, auth: true }),
   },
 
   // Resource endpoints

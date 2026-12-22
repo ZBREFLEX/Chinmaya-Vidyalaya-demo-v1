@@ -5,6 +5,8 @@ import EnquiryButton from '../../components/enquiry/EnquiryButton';
 import PhotoLightbox from '../../components/media/PhotoLightbox';
 import { disclosureIsOpen, setDisclosureOpen } from '../About/aboutMotion';
 import FacilityFinder from './FacilityFinder';
+import { SiteEditable } from '../../content/SiteContentContext';
+import IncampusEditableImage from '../Incampus/IncampusEditableImage';
 import './Facilities.css';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +14,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function Prose({ facility }) { return facility.description.map(text => <p key={text}>{text}</p>); }
 
 function FacilityPhoto({ photo, onOpen, eager = false, className = '', sizes = '(max-width: 700px) 90vw, (max-width: 1000px) 50vw, 680px' }) {
-  return <figure className={`fac-photo ${className}`} data-facility-reveal="photo"><button type="button" aria-label={`Enlarge photograph: ${photo.caption}`} aria-haspopup="dialog" onClick={onOpen}><img src={photo.src} srcSet={`${photo.preview} 400w, ${photo.src} ${photo.width}w`} sizes={sizes} width={photo.width} height={photo.height} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} /><span className="fac-photo__enlarge" aria-hidden="true">Enlarge photograph <span>↗</span></span></button><figcaption>{photo.caption}</figcaption></figure>;
+  return <figure className={`fac-photo ${className}`} data-facility-reveal="photo"><button type="button" aria-label={`Enlarge photograph: ${photo.caption}`} aria-haspopup="dialog" onClick={onOpen}><IncampusEditableImage src={photo.src} srcSet={`${photo.preview} 400w, ${photo.src} ${photo.width}w`} sizes={sizes} width={photo.width} height={photo.height} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} /><span className="fac-photo__enlarge" aria-hidden="true">Enlarge photograph <span>↗</span></span></button><figcaption>{photo.caption}</figcaption></figure>;
 }
 
 function ChapterHeading({ index, embedded }) {
@@ -174,7 +176,7 @@ export default function Facilities({ embedded = false }) {
   return <Container id={embedded ? 'facilities' : 'main'} className="fac-page" ref={page} tabIndex={embedded ? -1 : undefined} aria-labelledby={embedded ? 'fac-title' : undefined}>
     <div className="fac-shell">
       {!embedded && <nav className="fac-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Incampus</span><span aria-hidden="true">/</span><span aria-current="page">Facilities</span></nav>}
-      <section className="fac-opening" aria-labelledby="fac-title"><div><p className="eyebrow">Facilities</p><OpeningTitle id="fac-title"><span>Space to discover.</span><span>Support to <em>thrive.</em></span></OpeningTitle><p>From books and experiments to a game on the court, discover the facilities that support learning, play and everyday life at Chinmaya Vidyalaya.</p></div><div className="fac-opening__photos">{photograph(library, 0, { eager: true, sizes: '(max-width: 700px) 55vw, 370px' })}{photograph(badminton, 0, { eager: true, sizes: '(max-width: 700px) 35vw, 230px' })}</div></section>
+      <section className="fac-opening" aria-labelledby="fac-title"><div><SiteEditable id="visual.page.incampus.text.16" type="text" value="Facilities"><p className="eyebrow">Facilities</p></SiteEditable><SiteEditable id="visual.page.incampus.text.17" type="text" value="Space to discover. Support to thrive."><OpeningTitle id="fac-title"><span>Space to discover.</span><span>Support to <em>thrive.</em></span></OpeningTitle></SiteEditable><SiteEditable id="visual.page.incampus.text.18" type="text" value="From books and experiments to a game on the court, discover the facilities that support learning, play and everyday life at Chinmaya Vidyalaya."><p>From books and experiments to a game on the court, discover the facilities that support learning, play and everyday life at Chinmaya Vidyalaya.</p></SiteEditable></div><div className="fac-opening__photos">{photograph(library, 0, { eager: true, sizes: '(max-width: 700px) 55vw, 370px' })}{photograph(badminton, 0, { eager: true, sizes: '(max-width: 700px) 35vw, 230px' })}</div></section>
       <FacilityFinder onSelect={id => reveal(id)} />
 
       <section className="fac-chapter fac-learning" aria-labelledby="learning-discovery-title"><ChapterHeading embedded={embedded} index={0} />

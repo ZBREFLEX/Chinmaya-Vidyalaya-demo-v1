@@ -47,6 +47,7 @@ const eventSchema = new mongoose.Schema(
       type: [imageObjectSchema],
       default: [],
     },
+    pendingImageDeletes: { type: [String], default: [], select: false },
     displayOrder: {
       type: Number,
       default: 0,

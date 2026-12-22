@@ -8,6 +8,8 @@ const websiteContentSchema = new mongoose.Schema({
   draftUpdatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
   publishedAt: { type: Date, default: null },
   publishedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
+  cbsePdfPendingDeletes: { type: [String], default: [] },
+  websiteMediaPendingDeletes: { type: [String], default: [] },
 }, { timestamps: true, minimize: false });
 
 export default mongoose.model('WebsiteContent', websiteContentSchema);

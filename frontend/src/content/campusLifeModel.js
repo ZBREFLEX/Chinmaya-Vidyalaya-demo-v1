@@ -2,6 +2,35 @@ import stories from './campusLife.json' with { type: 'json' };
 export { lifeSections } from './lifeNavigation.js';
 
 export { stories };
+export const defaultCampusLifeStories = stories.map(story => ({
+  id: story.id,
+  slug: story.slug,
+  title: story.title,
+  originalTitle: story.originalTitle || story.title,
+  category: story.categories?.[0] || story.category || 'Celebrations',
+  categories: story.categories || [],
+  body: (story.body || []).join('\n\n'),
+  dateText: story.dateText || 'Date not recorded',
+  years: story.years || [],
+  themes: story.themes || [],
+  aliases: story.aliases || [],
+  excerpt: story.excerpt || '',
+  images: (story.images || []).map(image => ({
+    id: image.id,
+    src: image.src || image.preview || '',
+    preview: image.preview || image.src || '',
+    thumbnail: image.thumbnail || image.preview || image.src || '',
+    width: image.width || 400,
+    height: image.height || 300,
+    previewWidth: image.previewWidth || image.width || 400,
+    thumbnailWidth: image.thumbnailWidth || 200,
+    alt: image.alt || '',
+    caption: image.caption || '',
+    storageType: 'archive',
+  })),
+  gallery: Boolean(story.gallery),
+  videos: story.videos || [],
+}));
 export const lifeCategories = ['Service to Society', 'Celebrations', 'Observations', 'Competitions', 'Co-Scholastic', 'Houses & Clubs', 'Scouts & Guides', 'Cubs & Bulbuls', 'Event Gallery'];
 export const lifeYears = [...new Set(stories.flatMap(s => s.years))].sort((a, b) => b.localeCompare(a));
 export const lifeById = Object.fromEntries(stories.flatMap(s => [s.id, s.slug, ...s.aliases].map(id => [id, s])));

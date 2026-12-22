@@ -1,0 +1,35 @@
+.adm-record-editor{margin:24px 0;padding:18px;border:1px solid #c8dce3;border-radius:16px;background:#f6fafb;color:#17384b}
+.adm-record-editor__toolbar{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.adm-record-editor__toolbar p{max-width:760px;margin:0;color:#526b78;font-size:.78rem;line-height:1.5}
+.adm-record-editor__toolbar button,.adm-record-editor__upload{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #a9cbd7;border-radius:7px;background:#f5fbfd;color:#087994;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer}
+.adm-record-editor__toolbar button:disabled{opacity:.55;cursor:not-allowed}
+.adm-record-editor__list{display:grid;gap:10px}
+.adm-record-editor__card{overflow:hidden;border:1px solid #d7e4e9;border-radius:12px;background:#fff}
+.adm-record-editor__card[open]{border-color:#a9cbd8;box-shadow:0 8px 24px #17384b0b}
+.adm-record-editor__card>summary{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;cursor:pointer;list-style:none}
+.adm-record-editor__card>summary::-webkit-details-marker{display:none}
+.adm-record-editor__card>summary:hover{background:#f8fbfc}
+.adm-record-editor__badge{display:grid;place-items:center;flex:0 0 48px;width:48px;height:44px;border-radius:8px;background:#eaf4f7;color:#13768d;font-size:.78rem;font-weight:750}
+.adm-record-editor__summary-copy{display:grid;flex:1;gap:4px;min-width:0}
+.adm-record-editor__summary-copy strong{overflow:hidden;color:#17384b;font-size:.9rem;text-overflow:ellipsis;white-space:nowrap}
+.adm-record-editor__summary-copy small{color:#617884;font-size:.72rem}
+.adm-record-editor__expand{margin-left:auto;color:#14758d;font-size:.75rem;font-weight:700;white-space:nowrap}
+.adm-record-editor__card[open] .adm-record-editor__expand span{display:inline-block;transform:rotate(180deg)}
+.adm-record-editor__body{display:grid;gap:16px;padding:18px;border-top:1px solid #e0e9ed}
+.adm-record-editor__fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.adm-record-editor__fields label{display:grid;align-content:start;gap:6px;color:#315268;font-size:.73rem;font-weight:700}
+.adm-record-editor input:not([type=checkbox]):not([type=file]),.adm-record-editor select,.adm-record-editor textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #c7d9e0;border-radius:8px;background:#fff;color:#17384b;font:inherit;font-size:.82rem;font-weight:400}
+.adm-record-editor textarea{min-height:96px;resize:vertical;line-height:1.5}
+.adm-record-editor :is(input,select,textarea):focus{border-color:#287b91;outline:3px solid #f5c84b77}
+.adm-record-editor__wide{grid-column:1/-1}
+.adm-record-editor__check{display:flex!important;align-items:center;align-self:end;gap:9px!important;min-height:40px}
+.adm-record-editor__check input{width:17px;height:17px;accent-color:#14758d}
+.adm-record-editor__actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid #e4edf1}
+.adm-record-editor__delete{min-height:34px;padding:7px 11px;border:1px solid #dfbfc1;border-radius:7px;background:#fff;color:#9b3540;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+.adm-record-editor__delete:hover{background:#a93642;color:#fff}
+.adm-record-editor__upload{position:relative;overflow:hidden;border-style:dashed}
+.adm-record-editor__upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.adm-record-editor__file{display:grid;gap:8px;padding:12px;border:1px solid #e0e9ed;border-radius:9px;background:#fbfdfe}
+.adm-record-editor__file small{overflow-wrap:anywhere;color:#617884;font-size:.72rem}
+.adm-record-editor__file-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){.adm-record-editor{padding:12px}.adm-record-editor__toolbar{align-items:stretch;flex-direction:column}.adm-record-editor__fields{grid-template-columns:1fr}.adm-record-editor__wide{grid-column:auto}.adm-record-editor__card>summary{gap:9px;padding:10px}.adm-record-editor__badge{flex-basis:40px;width:40px;height:40px}.adm-record-editor__expand{font-size:0}.adm-record-editor__expand span{font-size:.85rem}.adm-record-editor__body{padding:12px}}

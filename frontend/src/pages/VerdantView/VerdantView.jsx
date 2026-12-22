@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gardens } from '../../content/verdantView';
 import EnquiryButton from '../../components/enquiry/EnquiryButton';
+import { SiteEditable } from '../../content/SiteContentContext';
+import IncampusEditableImage from '../Incampus/IncampusEditableImage';
 import PhotoLightbox from '../../components/media/PhotoLightbox';
 import './VerdantView.css';
 
@@ -9,7 +11,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function GardenPhoto({ photo, onOpen, className = '', eager = false, sizes = '(max-width: 700px) 90vw, (max-width: 1000px) 50vw, 620px' }) {
   return <figure className={`verdant-photo ${className}`} data-garden-reveal="photo">
     <button type="button" aria-label={`Enlarge photograph: ${photo.caption}`} aria-haspopup="dialog" onClick={onOpen}>
-      <img src={photo.src} srcSet={`${photo.preview} 360w, ${photo.src} ${photo.width}w`} sizes={sizes} width={photo.width} height={photo.height} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} />
+      <IncampusEditableImage src={photo.src} srcSet={`${photo.preview} 360w, ${photo.src} ${photo.width}w`} sizes={sizes} width={photo.width} height={photo.height} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} />
       <span className="verdant-photo__enlarge" aria-hidden="true">View photograph <span>↗</span></span>
     </button>
     <figcaption>{photo.caption}</figcaption>
@@ -108,7 +110,7 @@ export default function VerdantView({ embedded = false }) {
     <div className="verdant-shell">
       {!embedded && <nav className="verdant-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Incampus</span><span aria-hidden="true">/</span><span aria-current="page">Verdant View</span></nav>}
       <section className="verdant-opening" aria-labelledby="verdant-title">
-        <div className="verdant-opening__copy"><p className="eyebrow">Verdant View</p><OpeningTitle id="verdant-title"><span>Where learning</span><span>takes <em>root.</em></span></OpeningTitle><p>Growing vegetables, getting to know traditional herbs, and discovering plants connected to Kerala tradition. Three gardens bring another dimension to learning at Chinmaya Vidyalaya.</p></div>
+        <div className="verdant-opening__copy"><SiteEditable id="visual.page.incampus.text.13" type="text" value="Verdant View"><p className="eyebrow">Verdant View</p></SiteEditable><SiteEditable id="visual.page.incampus.text.14" type="text" value="Where learning takes root."><OpeningTitle id="verdant-title"><span>Where learning</span><span>takes <em>root.</em></span></OpeningTitle></SiteEditable><SiteEditable id="visual.page.incampus.text.15" type="text" value="Growing vegetables, getting to know traditional herbs, and discovering plants connected to Kerala tradition. Three gardens bring another dimension to learning at Chinmaya Vidyalaya."><p>Growing vegetables, getting to know traditional herbs, and discovering plants connected to Kerala tradition. Three gardens bring another dimension to learning at Chinmaya Vidyalaya.</p></SiteEditable></div>
         <div className="verdant-opening__image"><span className="verdant-opening__line" aria-hidden="true" /><GardenPhoto photo={openingGarden.images[0]} eager onOpen={event => openPhoto(openingGarden, 0, event)} sizes="(max-width: 700px) 90vw, 480px" /><span className="verdant-opening__note" aria-hidden="true">Learning, in bloom.</span></div>
       </section>
       <nav className="verdant-garden-links" aria-label="The three gardens">{gardens.map((garden, index) => <a key={garden.id} href={`#${garden.id}`} onClick={event => jumpToGarden(event, garden.id)}><span>{String(index + 1).padStart(2, '0')}</span>{garden.title}<span aria-hidden="true">↓</span></a>)}</nav>

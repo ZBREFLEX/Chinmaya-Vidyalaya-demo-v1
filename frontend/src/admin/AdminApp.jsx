@@ -11,14 +11,10 @@ import AdminAcademicsPreview from './pages/AdminAcademicsPreview';
 import AdminCbsePreview from './pages/AdminCbsePreview';
 import AdminCampusLifePreview from './pages/AdminCampusLifePreview';
 import AdminIncampusPreview from './pages/AdminIncampusPreview';
+import AdminContactPreview from './pages/AdminContactPreview';
 import AdminAchievementsPreview from './pages/AdminAchievementsPreview';
 import AdminAdmissionsPreview from './pages/AdminAdmissionsPreview';
 import PlaceholderPage from './pages/PlaceholderPage';
-import StaffManagement from './pages/StaffManagement';
-import AchievementsAdmin from './pages/AchievementsAdmin';
-import ResultsAdmin from './pages/ResultsAdmin';
-import CampusStoriesAdmin from './pages/CampusStoriesAdmin';
-import EventGalleryAdmin from './pages/EventGalleryAdmin';
 import { LOGIN_PATH, adminLeafRoutes } from './adminNav';
 import './admin.css';
 
@@ -29,13 +25,9 @@ const PAGE_MAP = {
   '/admin/cbse-preview': AdminCbsePreview,
   '/admin/campus-life-preview': AdminCampusLifePreview,
   '/admin/incampus-preview': AdminIncampusPreview,
+  '/admin/contact-preview': AdminContactPreview,
   '/admin/achievements-preview': AdminAchievementsPreview,
   '/admin/admissions-preview': AdminAdmissionsPreview,
-  '/admin/staff': StaffManagement,
-  '/admin/achievements': AchievementsAdmin,
-  '/admin/results': ResultsAdmin,
-  '/admin/campus-stories': CampusStoriesAdmin,
-  '/admin/events': EventGalleryAdmin,
 };
 
 const DefaultPlaceholder = ({ path }) => (
