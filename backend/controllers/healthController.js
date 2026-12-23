@@ -17,7 +17,7 @@ export const getHealth = (req, res) => {
   const readyState = mongoose.connection.readyState;
   const dbStatus = connectionStates[readyState] || 'unknown';
 
-  res.status(200).json({
+  res.status(readyState === 1 ? 200 : 503).json({
     success: true,
     message: 'Chinmaya Vidyalaya API is running',
     database: dbStatus,

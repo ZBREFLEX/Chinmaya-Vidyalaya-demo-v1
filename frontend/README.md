@@ -1,38 +1,22 @@
-# Chinmaya Vidyalaya
+# Chinmaya Vidyalaya frontend deployment
 
-## Deploy to Vercel
+## Vercel
 
-The Git repository root contains `package.json`, `index.html` and `vercel.json`.
-Use these Vercel project settings:
+The recommended Vercel project Root Directory is the repository root (`./`). The root `vercel.json` installs and builds the Vite app from `frontend/` and publishes `frontend/dist`. Keep the build command and output directory from that configuration.
 
-- Root Directory: `./` (repository root).
-- Framework Preset: Vite.
-- Build Command: `npm run build`.
-- Output Directory: `dist`.
+Set this Vercel environment variable for every environment that should use the API:
 
-`vercel.json` supplies the build settings and routes direct page requests back
-to `index.html` so the React application can render `/incampus`, `/academics`,
-`/campus-life`, `/achievements` and legacy About links. Existing static assets
-are served normally.
+```text
+VITE_API_BASE_URL=https://<deployed-backend-host>/api
+```
 
-Commit and push configuration changes, then deploy the new commit. If even `/`
-returns Vercel's `NOT_FOUND`, check that the production domain points to a Ready
-deployment for the correct project and that the deployed commit includes these
-files. A rewrite does not repair a removed deployment or an incorrect domain.
+The value is embedded into the frontend at build time, so redeploy after changing it. Never put MongoDB, JWT, Cloudinary, or admin setup secrets in a `VITE_` variable.
 
-## React + Vite
+The Express API is a long-running Node service and is not included in the static Vercel output. Deploy `backend/` to a Node host such as Render, then set its `FRONTEND_URL` to the Vercel production origin. Set `FRONTEND_URLS` to a comma-separated list if preview origins also need API access.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Local development
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. Copy `backend/.env.example` to `backend/.env` and set the local MongoDB and Cloudinary values.
+2. Set `frontend/.env` with `VITE_API_BASE_URL=http://localhost:5000/api` (or use Vite's `/api` proxy fallback).
+3. Run `npm install` in `backend/`, then `npm run dev`.
+4. Run `npm install` in `frontend/`, then `npm run dev`.

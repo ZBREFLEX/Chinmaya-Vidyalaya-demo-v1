@@ -10,7 +10,7 @@ export const notFound = (req, res, next) => {
  * returns internals (stack traces, query details) in production.
  */
 export const errorHandler = (err, req, res, _next) => {
-  let statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  let statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : (Number.isInteger(err.status) && err.status >= 400 && err.status <= 599 ? err.status : 500);
   let message = 'Internal Server Error';
   let errors;
 
