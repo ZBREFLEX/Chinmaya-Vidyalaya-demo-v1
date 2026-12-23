@@ -1,4 +1,4 @@
-﻿import EnquiryButton from '../enquiry/EnquiryButton';
+import EnquiryButton from '../enquiry/EnquiryButton';
 import { useEffect, useRef, useState } from 'react';
 import logo from '../../assets/images/chinmaya-logo.jpg';
 import './Navbar.css';
@@ -116,13 +116,13 @@ export default function Navbar({ currentPage = 'home' }) {
           className={`nav-dropdown ${isOpen ? 'is-open' : ''}`}
           key={label}
           onMouseEnter={() => {
-            if (window.innerWidth > 1190) {
+            if (window.innerWidth > 1240) {
               clearTimeout(hoverTimer.current);
               setOpenDropdown(index);
             }
           }}
           onMouseLeave={() => {
-            if (window.innerWidth > 1190) {
+            if (window.innerWidth > 1240) {
               hoverTimer.current = setTimeout(() => {
                 setOpenDropdown(current => current === index ? null : current);
               }, 150);

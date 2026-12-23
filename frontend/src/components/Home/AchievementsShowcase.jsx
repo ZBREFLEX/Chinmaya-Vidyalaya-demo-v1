@@ -12,6 +12,14 @@ export const DEFAULT_HOME_ACHIEVEMENTS = [
   { image: 'Slide66.JPG.jpeg', title: 'Third Prizes at Sahodaya Kalotsav', detail: 'Cultural performances and student recognition · 2026', shape: 'landscape' },
 ];
 
+function splitTitle(title) {
+  const text = (title || 'Achievement Spotlight').trim();
+  const words = text.split(/\s+/);
+  if (words.length <= 2) return [text, ''];
+  const splitAt = Math.ceil(words.length / 2);
+  return [words.slice(0, splitAt).join(' '), words.slice(splitAt).join(' ')];
+}
+
 export default function AchievementsShowcase({ achievementImageUploader, onAchievementMediaRemoved }) {
   const savedAchievements = useWebsiteValue('home_achievements', null);
   const editor = useWebsiteEditor();
@@ -28,6 +36,7 @@ export default function AchievementsShowcase({ achievementImageUploader, onAchie
     return () => window.clearInterval(timer);
   }, [slides.length, adminEditing]);
   const slide = slides[active] || slides[0];
+  const [titleLead, titleAccent] = splitTitle(slide.title);
   const saveSlides = next => editor?.update('home_achievements', next);
   const addAchievement = () => {
     if (!editor) return;
@@ -69,17 +78,42 @@ export default function AchievementsShowcase({ achievementImageUploader, onAchie
       </div>}
       <div className="home-achievements__stage" aria-roledescription="carousel" aria-label="Student achievements">
         <article className="home-achievement" key={`${slide.src}-${active}`} aria-live="polite">
-          <div className="home-achievement__visual">{slide.src ? <img src={slide.src} alt={slide.alt || `${slide.title}. ${slide.detail}.`} /> : <div className="home-achievement__placeholder">Image placeholder<span>Use Add image above</span></div>}</div>
-          <div className="home-achievement__caption"><p className="home-achievement__kicker">STUDENT SPOTLIGHT <span>✦</span> 2026</p><p className="home-achievement__number">{String(active + 1).padStart(2, '0')}<span> / {String(slides.length).padStart(2, '0')}</span></p><h3>{slide.title || 'Achievement title placeholder'}</h3><p className="home-achievement__detail">{slide.detail || 'Add a short description, competition, or award.'}</p></div>
+          <aside className="home-achievement__rail" aria-hidden="true">
+            <span>STUDENT SPOTLIGHT</span>
+          </aside>
+          <div className="home-achievement__media-pane">
+            <p className="home-achievement__number">
+              <strong>{String(active + 1).padStart(2, '0')}</strong>
+              <span>/ {String(slides.length).padStart(2, '0')}</span>
+            </p>
+            <div className="home-achievement__visual">
+              {slide.src ? <img src={slide.src} alt={slide.alt || `${slide.title}. ${slide.detail}.`} /> : <div className="home-achievement__placeholder">Image placeholder<span>Use Add image above</span></div>}
+            </div>
+          </div>
+          <div className="home-achievement__caption">
+            <div className="home-achievement__top-bar">
+              <p className="home-achievement__kicker"><span aria-hidden="true">★</span> ACHIEVEMENT SPOTLIGHT 2026</p>
+              <div className="home-achievements__pagination" aria-label="Choose an achievement">
+                {slides.map((item, index) => <button type="button" key={`${item.src}-${index}`} className={index === active ? 'is-active' : ''} aria-label={`Show achievement ${index + 1}: ${item.title || 'Untitled'}`} aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)} />)}
+              </div>
+            </div>
+            <div className="home-achievement__body">
+              <h3>
+                {titleLead}
+                {titleAccent && <><br /><span>{titleAccent}</span></>}
+              </h3>
+              {slide.detail && <p className="home-achievement__badge">{slide.detail}</p>}
+            </div>
+            <div className="home-achievement__controls">
+              <a className="home-achievements__cta" href="/achievements">Explore All Achievements <span aria-hidden="true">→</span></a>
+              <div className="home-achievements__arrows">
+                <button className="home-achievements__arrow home-achievements__arrow--prev" type="button" aria-label="Previous achievement" onClick={() => setActive(index => (index - 1 + slides.length) % slides.length)}>←</button>
+                <button className="home-achievements__arrow home-achievements__arrow--next" type="button" aria-label="Next achievement" onClick={() => setActive(index => (index + 1) % slides.length)}>→</button>
+              </div>
+            </div>
+          </div>
         </article>
-        <button className="home-achievements__arrow home-achievements__arrow--prev" type="button" aria-label="Previous achievement" onClick={() => setActive(index => (index - 1 + slides.length) % slides.length)}>‹</button>
-        <button className="home-achievements__arrow home-achievements__arrow--next" type="button" aria-label="Next achievement" onClick={() => setActive(index => (index + 1) % slides.length)}>›</button>
       </div>
-      <div className="home-achievements__pagination" aria-label="Choose an achievement">
-        {slides.map((item, index) => <button type="button" key={`${item.src}-${index}`} className={index === active ? 'is-active' : ''} aria-label={`Show achievement ${index + 1}: ${item.title || 'Untitled'}`} aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)} />)}
-        <span>{String(active + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
-      </div>
-      <a className="home-achievements__link" href="/achievements">Explore all achievements <span aria-hidden="true">→</span></a>
     </div>
   </section>;
 }

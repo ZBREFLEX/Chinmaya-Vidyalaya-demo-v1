@@ -103,11 +103,49 @@
   .navbar__links { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
 }
 
-/* Give the school name and campus address more visual weight in the navbar. */
-.school-brand strong { font-size: clamp(21px, 1.8vw, 27px); letter-spacing: -.025em; line-height: 1.12; }
-.school-brand small { font-size: clamp(12px, 1vw, 15px); line-height: 1.25; font-weight: 500; margin-top: 5px; }
-.school-brand__mark { width: 54px; height: 76px; }
-.navbar--floating .school-brand__mark { height: 62px; }
+/* Keep the school name and campus address balanced in the navbar without overlapping or overflowing. */
+.navbar { width: 100%; max-width: 100%; }
+.navbar__inner { box-sizing: border-box; max-width: 100%; }
+.school-brand strong { font-size: clamp(18px, 1.45vw, 24px); letter-spacing: -.025em; line-height: 1.12; }
+.school-brand small { font-size: clamp(10.5px, .82vw, 13px); line-height: 1.25; font-weight: 500; margin-top: 3px; }
+.school-brand__mark { width: 44px; height: 64px; }
+.navbar--floating .school-brand__mark { height: 52px; }
+@media (min-width: 1241px) {
+  .navbar__inner { gap: clamp(8px, 1vw, 18px); padding: 14px clamp(16px, 1.8vw, 32px); }
+  .navbar--floating .navbar__inner { padding: 10px clamp(18px, 2vw, 32px); }
+  .navbar__links { flex-shrink: 0; gap: clamp(6px, .7vw, 14px); }
+  .navbar__links a, .nav-dropdown__trigger { font-size: clamp(11px, .78vw, 12.5px); }
+  .nav-dropdown__heading .nav-dropdown__arrow { width: 18px; padding: 10px 2px; }
+  .navbar__inner .navbar__parent-login,
+  .navbar__inner .navbar__enquire { min-height: 42px; padding: 9px 16px; font-size: 11.5px; gap: 8px; flex-shrink: 0; }
+  .navbar__inner .navbar__parent-login + .navbar__enquire { margin-left: 0; }
+}
+@media (max-width: 1240px) {
+  .navbar__inner { flex-wrap: wrap; gap: 16px; min-height: 86px; }
+  .navbar__inner .navbar__parent-login { margin-left: auto; min-height: 42px; font-size: 12px; padding: 10px 18px; }
+  .navbar__inner .navbar__enquire { margin-left: 0; min-height: 42px; font-size: 12px; padding: 10px 18px; }
+  .menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 10px; border: 1px solid var(--color-border); border-radius: 50%; background: transparent; }
+  .menu-toggle span { width: 22px; height: 1.5px; background: var(--color-heading); }
+  .navbar__links { display: none; order: 5; width: 100%; margin: 0; padding: 16px 0 24px; }
+  .navbar__links.is-open { display: flex; align-items: stretch; flex-direction: column; gap: 4px; max-height: calc(100dvh - 110px); overflow-y: auto; animation: nav-reveal .22s ease both; }
+  .navbar__links a { padding: 12px 8px; font-size: 16px; }
+  .navbar__links .navbar__mobile-link { display: flex; }
+  .navbar__links .button { margin-top: 12px; align-self: flex-start; padding-inline: 24px; }
+  .nav-dropdown { border-bottom: 1px solid var(--color-border); }
+  .nav-dropdown__heading { justify-content: space-between; }
+  .navbar__links .nav-dropdown__page-link { flex: 1; padding: 15px 8px; font-size: 16px; }
+  .nav-dropdown__heading .nav-dropdown__arrow { width: 44px; flex-shrink: 0; padding: 12px; }
+  .nav-dropdown__trigger { width: 100%; justify-content: space-between; padding: 15px 8px; font-size: 16px; }
+  .nav-dropdown__trigger svg { width: 16px; height: 16px; }
+  .nav-dropdown__panel, .nav-dropdown:nth-last-of-type(-n+2) .nav-dropdown__panel { position: static; width: 100%; padding: 0; border: 0; border-radius: 12px; box-shadow: none; background: var(--color-soft-blue); display: grid; grid-template-rows: 0fr; opacity: 0; transform: none; transition: grid-template-rows .25s ease, opacity .2s ease, visibility .25s; }
+  .nav-dropdown.is-open .nav-dropdown__panel { grid-template-rows: 1fr; }
+  .nav-dropdown__content { min-height: 0; overflow: hidden; padding: 0 12px; }
+  .nav-dropdown__eyebrow { display: none; }
+  .nav-dropdown__item { padding-block: 14px; font-size: 14px; }
+  .navbar__links .nav-dropdown__enquiry { font-size: 13px; margin-bottom: 10px; }
+  .navbar--floating.navbar--menu-open .navbar__inner { border-radius: 28px; }
+  .navbar--floating .navbar__links.is-open { max-height: calc(100dvh - 140px); }
+}
 @media (max-width: 700px) {
   .navbar__inner .school-brand strong { font-size: clamp(15px, 4vw, 20px); }
   .navbar__inner .school-brand small { font-size: clamp(10px, 2.8vw, 12px); line-height: 1.15; white-space: normal; overflow: visible; text-overflow: clip; }
