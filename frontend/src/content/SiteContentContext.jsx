@@ -13,8 +13,8 @@ const isEventMediaListId = id => /^event\.[a-zA-Z0-9:_-]+\.media$/.test(id);
 const isEventEditableId = id => /^event\.[a-zA-Z0-9:_-]+\.(heading|category|title|venue|date|time|description|registration)$/.test(id);
 const isAchievementEditableId = id => /^achievement\.\d+\.(title|detail|image)$/.test(id);
 const isCampusLifeEditableId = id => /^campus\.life\.(text|button)\.[a-z0-9-]+$/.test(id);
-const isIncampusEditableId = id => /^visual\.page\.(incampus|contact)\.(text|button|image)\.\d+$/.test(id);
-const isEditableContentId = id => id === 'hero_heading' || id === 'events_enabled' || id === 'home_achievements' || id === 'academic_combinations' || id === 'academic_resources' || id === 'academic_results' || id === 'cbse_documents' || id === 'campus_life_stories' || id === 'campus_life_page' || isCampusLifeEditableId(id) || isIncampusEditableId(id) || isImageContentId(id) || isAchievementEditableId(id) || isHeroButtonId(id) || isEnquiryModalTextId(id) || isEnquiryModalListId(id) || isEventMediaListId(id) || isEventEditableId(id);
+const isIncampusEditableId = id => /^visual\.page\.(incampus|contact|admissions)\.(text|button|image)\.\d+$/.test(id);
+const isEditableContentId = id => id === 'hero_heading' || id === 'events_enabled' || id === 'home_achievements' || id === 'academic_combinations' || id === 'academic_resources' || id === 'academic_results' || id === 'cbse_documents' || id === 'admission_documents' || id === 'admission_prospectus' || id === 'site_contact_details' || id === 'social_links' || id === 'campus_life_stories' || id === 'campus_life_page' || isCampusLifeEditableId(id) || isIncampusEditableId(id) || isImageContentId(id) || isAchievementEditableId(id) || isHeroButtonId(id) || isEnquiryModalTextId(id) || isEnquiryModalListId(id) || isEventMediaListId(id) || isEventEditableId(id);
 
 export function SiteContentProvider({ children }) {
   const [published, setPublished] = useState({});

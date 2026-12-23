@@ -47,7 +47,7 @@ export function handleUploadErrors(err, _req, res, next) {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       const isMediaUpload = _req.path?.includes('/uploads/media');
-      const isPdfUpload = _req.path?.includes('/uploads/cbse-pdfs');
+      const isPdfUpload = _req.path?.includes('/uploads/cbse-pdfs') || _req.path?.includes('/uploads/admission-pdfs');
       return res.status(400).json({ success: false, message: isMediaUpload ? 'Media file exceeds the 100 MB size limit.' : isPdfUpload ? 'PDF exceeds the 25 MB size limit.' : 'Image exceeds the 5 MB size limit.' });
     }
     return res.status(400).json({ success: false, message: `Upload error: ${err.message}` });

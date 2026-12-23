@@ -1,6 +1,6 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import { setupAdmin, loginAdmin, getMe, logoutAdmin } from '../controllers/authController.js';
+import { setupAdmin, loginAdmin, getMe, logoutAdmin, changeAdminPassword } from '../controllers/authController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -18,5 +18,6 @@ router.post('/setup-admin', authLimiter, setupAdmin);
 router.post('/admin/login', authLimiter, loginAdmin);
 router.get('/admin/me', protect, getMe);
 router.post('/admin/logout', protect, logoutAdmin);
+router.put('/admin/password', protect, authLimiter, changeAdminPassword);
 
 export default router;

@@ -87,6 +87,18 @@ export const getMe = (req, res) => {
   res.status(200).json({ success: true, admin: req.admin.toSafeObject() });
 };
 
+export const changeAdminPassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof currentPassword !== 'string' || !currentPassword || currentPassword.length > 128) return res.status(400).json({ success: false, message: 'Enter your current password.' });
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) return res.status(400).json({ success: false, message: 'New password must be 8-128 characters and include letters and numbers.' });
+  const admin = await Admin.findById(req.admin._id).select('+password');
+  if (!admin || !(await admin.comparePassword(currentPassword))) return res.status(400).json({ success: false, message: 'Current password is incorrect.' });
+  if (await admin.comparePassword(newPassword)) return res.status(400).json({ success: false, message: 'Choose a new password that is different from your current password.' });
+  admin.password = newPassword;
+  await admin.save();
+  res.status(200).json({ success: true, message: 'Password changed successfully.' });
+});
+
 /**
  * POST /api/auth/admin/logout
  * JWTs are stateless: the client discards its token. The token is NOT revoked server-side

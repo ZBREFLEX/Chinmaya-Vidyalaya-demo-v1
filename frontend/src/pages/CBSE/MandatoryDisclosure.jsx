@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { cbseCurriculum } from '../../content/cbseTextBooks';
-import { schoolPhone } from '../../config/contact';
+import { schoolPhone, schoolEmail, whatsappNumber } from '../../config/contact';
 import { defaultCbseDocuments } from '../../content/cbseModel';
 import { useWebsiteValue } from '../../content/SiteContentContext';
 import '../../admin/components/AdminRecordCards.css';
@@ -27,6 +27,7 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId,
   const isAffiliation = section === 'affiliation';
   const isAccreditation = section === 'accreditation';
   const isTransferCertificate = section === 'transfer-certificate';
+  const contactDetails = useWebsiteValue('site_contact_details', { email: schoolEmail, whatsappNumber, schoolPhone });
   const savedDocuments = useWebsiteValue('cbse_documents', defaultCbseDocuments);
   const allDocuments = Array.isArray(savedDocuments) ? savedDocuments : defaultCbseDocuments;
   const cbseDocuments = useMemo(() => allDocuments.filter(document => document.section === section), [allDocuments, section]);
@@ -288,8 +289,8 @@ export default function MandatoryDisclosure({ section = 'disclosure', sectionId,
             </p>
             <p className="cbse-notice__contact">
               For compliance enquiries or official verification requests, please write to{' '}
-              <a href="mailto:chinvidhya@gmail.com">chinvidhya@gmail.com</a> or contact the office at{' '}
-              <a href={isDeclaration || isTextBooks ? `tel:${schoolPhone.replace(/[^+\d]/g, '')}` : 'tel: 0487 2381270'}>{isDeclaration || isTextBooks ? schoolPhone : '0487 2381270'}</a>.
+              <a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a> or contact the office at{' '}
+              <a href={isDeclaration || isTextBooks ? `tel:${contactDetails.schoolPhone.replace(/[^+\d]/g, '')}` : 'tel: 0487 2381270'}>{isDeclaration || isTextBooks ? contactDetails.schoolPhone : '0487 2381270'}</a>.
             </p>
           </div>
         </section>

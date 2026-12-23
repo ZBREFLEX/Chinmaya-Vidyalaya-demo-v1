@@ -69,6 +69,7 @@ export const adminApi = {
   login: (email, password) => request('/auth/admin/login', { method: 'POST', body: { email, password } }),
   me: () => request('/auth/admin/me', { auth: true }),
   logout: () => request('/auth/admin/logout', { method: 'POST', auth: true }),
+  changePassword: (currentPassword, newPassword) => request('/auth/admin/password', { method: 'PUT', body: { currentPassword, newPassword }, auth: true }),
 
   // Image upload
   uploadImage: (file, module) => {
@@ -87,6 +88,11 @@ export const adminApi = {
     fd.append('pdf', file);
     return upload('/admin/uploads/cbse-pdfs', fd);
   },
+  uploadAdmissionPdf: (file) => {
+    const fd = new FormData();
+    fd.append('pdf', file);
+    return upload('/admin/uploads/admission-pdfs', fd);
+  },
   deleteWebsiteMedia: (urls) => request('/admin/uploads/media', { method: 'DELETE', body: { urls }, auth: true }),
 
   websiteContent: {
@@ -95,6 +101,7 @@ export const adminApi = {
     publish: () => request('/admin/website-content/publish', { method: 'POST', auth: true }),
     deleteCbseDocument: (body) => request('/admin/website-content/cbse-documents', { method: 'DELETE', body, auth: true }),
   },
+  activity: () => request('/admin/activity', { auth: true }),
 
   // Resource endpoints
   staff: crud('/admin/staff'),

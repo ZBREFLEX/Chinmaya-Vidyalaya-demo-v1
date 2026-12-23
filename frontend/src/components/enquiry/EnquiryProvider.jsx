@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { EnquiryContext } from './EnquiryContext';
 import { admissionClasses, buildEnquiryUrl } from './enquiryMessage';
 import { SiteEditable, useWebsiteValue } from '../../content/SiteContentContext';
+import { whatsappNumber, schoolEmail, schoolPhone } from '../../config/contact';
 import './Enquiry.css';
 
 export default function EnquiryProvider({ children }) {
@@ -18,6 +19,7 @@ export default function EnquiryProvider({ children }) {
   const modalNote = useWebsiteValue('enquiry_modal_note', 'You can review the message in WhatsApp before sending it to the school.');
   const submitLabel = useWebsiteValue('enquiry_modal_submit_button', 'Continue to WhatsApp');
   const classes = useWebsiteValue('enquiry_modal_classes', admissionClasses);
+  const contactDetails = useWebsiteValue('site_contact_details', { email: schoolEmail, whatsappNumber, schoolPhone });
 
   function openEnquiry(button) {
     if (dialog.current.open) return;
@@ -41,7 +43,7 @@ export default function EnquiryProvider({ children }) {
   function submitEnquiry(event) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    window.location.assign(buildEnquiryUrl(values));
+    window.location.assign(buildEnquiryUrl(values, contactDetails.whatsappNumber));
   }
 
   return <EnquiryContext.Provider value={openEnquiry}>

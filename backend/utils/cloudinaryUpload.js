@@ -81,11 +81,12 @@ export async function uploadVideoToCloudinary(buffer, module) {
   return { url: result.secure_url, publicId: result.public_id, format: result.format, width: result.width, height: result.height, resourceType: 'video' };
 }
 
-export async function uploadPdfToCloudinary(buffer, originalName = 'document.pdf') {
+export async function uploadPdfToCloudinary(buffer, originalName = 'document.pdf', module = 'cbse-documents') {
   if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
     throw Object.assign(new Error('The selected file is not a valid PDF.'), { status: 400 });
   }
-  const folder = CLOUDINARY_FOLDERS['cbse-documents'];
+  const folder = CLOUDINARY_FOLDERS[module];
+  if (!['cbse-documents', 'admissions-documents'].includes(module) || !folder) throw Object.assign(new Error('Unknown PDF upload folder.'), { status: 400 });
   const baseName = originalName.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'document';
   // Cloudinary prepends `folder` to raw public IDs. Keep only the filename here
   // so the delivery URL contains the CBSE folder exactly once.

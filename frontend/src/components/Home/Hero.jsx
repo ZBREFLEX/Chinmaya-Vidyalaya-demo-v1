@@ -1,15 +1,18 @@
 ﻿import EnquiryButton from '../enquiry/EnquiryButton';
 import campus from "../../assets/images/hero/campus.jpeg";
 import { SiteEditable, useWebsiteValue } from '../../content/SiteContentContext';
+import { schoolEmail, whatsappNumber, schoolPhone } from '../../config/contact';
 import "./Hero.css";
 export default function Hero() {
+  const contactDetails = useWebsiteValue('site_contact_details', { email: schoolEmail, whatsappNumber, schoolPhone });
   const heading = useWebsiteValue('hero_heading', 'A brighter\nbeginning\nfor every child.');
   const description = useWebsiteValue('hero_description', 'At Chinmaya Vidyalaya, Kolazhy, we nurture young minds through value-based and holistic education, inspiring intellectual growth, compassion and a strong sense of Indian culture.');
   const eyebrow = useWebsiteValue('hero_eyebrow', 'Values | Learning | Brighter tomorrows');
   const welcome = useWebsiteValue('hero_supporting', 'Rooted in values.\nGrowing towards brighter tomorrows.');
   const image = useWebsiteValue('hero_image', { src: campus, alt: 'Chinmaya Vidyalaya campus buildings and tree-lined courtyard' });
   const enquiryButton = useWebsiteValue('hero_enquiry_button', { text: 'Enquiry', href: '#enquiry' });
-  const tourButton = useWebsiteValue('hero_tour_button', { text: 'Take a Campus Tour', href: 'mailto:chinvidhya@gmail.com?subject=Campus%20tour%20enquiry' });
+  const savedTourButton = useWebsiteValue('hero_tour_button', { text: 'Take a Campus Tour', href: '' });
+  const tourButton = { ...savedTourButton, href: `mailto:${contactDetails.email}?subject=Campus%20tour%20enquiry` };
   const admissionButton = useWebsiteValue('hero_admission_button', { text: 'Registration Form for Admission', href: 'https://docs.google.com/forms/d/e/1FAIpQLScu9shhq1DoX-A0VIMD3wjw_0_7Z7n8GES8q85Xjm92yZhuNg/viewform' });
   const titleLines = heading.split('\n');
   return (

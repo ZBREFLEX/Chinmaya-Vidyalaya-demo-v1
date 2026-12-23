@@ -1,7 +1,16 @@
 import { whatsappNumber, schoolPhone, schoolEmail, schoolAddress, directionsUrl, mapEmbedUrl } from '../../config/contact';
 import campus from '../../assets/images/hero/campus.jpeg';
 import EnquiryButton from '../../components/enquiry/EnquiryButton';
+import { SiteEditable, useWebsiteValue } from '../../content/SiteContentContext';
 import './Contact.css';
+
+function Text({ id, value, as: Tag = 'span', ...props }) {
+  return <SiteEditable id={`visual.page.contact.text.${id}`} type="text" value={value}><Tag {...props}>{value}</Tag></SiteEditable>;
+}
+
+function Link({ id, text, href, ...props }) {
+  return <SiteEditable id={`visual.page.contact.button.${id}`} type="button" value={{ text, href }}><a href={href} {...props}>{text}</a></SiteEditable>;
+}
 
 function ContactIcon({ type }) {
   const paths = {
@@ -14,23 +23,21 @@ function ContactIcon({ type }) {
 }
 
 export default function Contact() {
-  const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hello, I would like to know more about Chinmaya Vidyalaya Kolazhy.')}`;
+  const contactDetails = useWebsiteValue('site_contact_details', { email: schoolEmail, whatsappNumber, schoolPhone });
+  const whatsappUrl = `https://wa.me/${contactDetails.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hello, I would like to know more about Chinmaya Vidyalaya Kolazhy.')}`;
   const contacts = [
-    { icon: 'email', title: 'Send us an email', value: schoolEmail, text: 'For questions, information and school enquiries.', href: `mailto:${schoolEmail}`, action: 'Write to us' },
-    { icon: 'chat', title: 'Chat on WhatsApp', value: whatsappNumber, text: 'Connect with us about admissions and school life.', href: whatsappUrl, action: 'Start a conversation', external: true },
-    { icon: 'phone', title: 'Call the school office', value: schoolPhone, text: 'Speak with our team for information and assistance.', href: `tel:${schoolPhone.replace(/\s/g, '')}`, action: 'Call the office' },
-    { icon: 'phone', title: 'Call our mobile', value: whatsappNumber, text: 'You can also reach us on our mobile number.', href: `tel:${whatsappNumber.replace(/\s/g, '')}`, action: 'Call our mobile' },
+    { icon: 'email', title: 'Send us an email', value: contactDetails.email, text: 'For questions, information and school enquiries.', href: `mailto:${contactDetails.email}`, action: 'Write to us' },
+    { icon: 'chat', title: 'Chat on WhatsApp', value: contactDetails.whatsappNumber, text: 'Connect with us about admissions and school life.', href: whatsappUrl, action: 'Start a conversation', external: true },
+    { icon: 'phone', title: 'Call the school office', value: contactDetails.schoolPhone, text: 'Speak with our team for information and assistance.', href: `tel:${contactDetails.schoolPhone.replace(/\s/g, '')}`, action: 'Call the office' },
+    { icon: 'phone', title: 'Call our mobile', value: contactDetails.whatsappNumber, text: 'You can also reach us on our mobile number.', href: `tel:${contactDetails.whatsappNumber.replace(/\s/g, '')}`, action: 'Call our mobile' },
   ];
-
   return <main id="main" className="contact-page">
     <section className="contact-hero" aria-labelledby="contact-title"><div className="section-shell contact-hero__grid">
-      <div><a className="contact-breadcrumb" href="/#home">Home <span aria-hidden="true"> / </span><span>Contact Us</span></a><p className="eyebrow">We’re here to help</p><h1 id="contact-title">Let’s start a<br /><em>conversation.</em></h1><p>Every brighter beginning starts with a connection. Whether you’re exploring admissions or have a question about our school, we’d love to hear from you.</p><EnquiryButton className="button button--primary">Enquire about admissions <span aria-hidden="true">⟶</span></EnquiryButton></div>
-      <div className="contact-hero__photo"><img src={campus} alt="Tree-lined courtyard at Chinmaya Vidyalaya Kolazhy" width="1280" height="963" /><span>Rooted in values. Connected with care.</span></div>
+      <div><a className="contact-breadcrumb" href="/#home">Home <span aria-hidden="true"> / </span><span>Contact Us</span></a><Text id="1" as="p" className="eyebrow" value="We’re here to help" /><h1 id="contact-title"><Text id="2" value="Let’s start a" /><br /><em><Text id="3" value="conversation." /></em></h1><Text id="4" as="p" value="Every brighter beginning starts with a connection. Whether you’re exploring admissions or have a question about our school, we’d love to hear from you." /><EnquiryButton className="button button--primary">Enquire about admissions <span aria-hidden="true">➜</span></EnquiryButton></div>
+      <div className="contact-hero__photo"><SiteEditable id="visual.page.contact.image.1" type="image" value={{ src: campus, alt: 'Tree-lined courtyard at Chinmaya Vidyalaya Kolazhy' }}><img src={campus} alt="Tree-lined courtyard at Chinmaya Vidyalaya Kolazhy" width="1280" height="963" /></SiteEditable><Text id="5" as="span" value="Rooted in values. Connected with care." /></div>
     </div></section>
-
-    <section className="section-shell contact-options" aria-labelledby="contact-options-title"><div className="contact-section-heading"><p className="eyebrow">Get in touch</p><h2 id="contact-options-title">A little closer.<br /><em>However you connect.</em></h2><p>Choose the way that works best for you.</p></div><div className="contact-options__grid">{contacts.map(contact => <article className="contact-card" key={contact.title}><span className={`contact-card__icon ${contact.icon === 'chat' ? 'contact-card__icon--whatsapp' : ''}`}><ContactIcon type={contact.icon} /></span><h3>{contact.title}</h3><a className="contact-card__value" href={contact.href} {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{contact.value}</a><p>{contact.text}</p><a className="contact-card__action" href={contact.href} {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{contact.action}<span aria-hidden="true">↗</span></a></article>)}</div></section>
-
-    <section className="section-shell contact-visit" aria-labelledby="visit-title"><div className="contact-visit__copy"><p className="eyebrow">Find your way here</p><h2 id="visit-title">Come discover<br /><em>our campus.</em></h2><p>A welcoming place to learn, grow and belong. Get in touch with our team to arrange your visit.</p><address><ContactIcon type="pin" /><span><strong>Chinmaya Vidyalaya</strong>{schoolAddress}</span></address><a className="button button--primary" href={directionsUrl} target="_blank" rel="noopener noreferrer">Get Directions <span aria-hidden="true">↗</span></a></div><iframe title="Chinmaya Vidyalaya Kolazhy campus location" src={mapEmbedUrl} width="800" height="500" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" /></section>
-    <section className="section-shell contact-invitation"><div><p className="eyebrow">Your child’s next chapter</p><h2>A brighter beginning<br />starts here.</h2><p>Talk to us about becoming part of the Chinmaya Vidyalaya family.</p></div><EnquiryButton className="button button--primary">Enquire Now <span aria-hidden="true">⟶</span></EnquiryButton></section>
+    <section className="section-shell contact-options" aria-labelledby="contact-options-title"><div className="contact-section-heading"><Text id="6" as="p" className="eyebrow" value="Get in touch" /><h2 id="contact-options-title"><Text id="7" value="A little closer." /><br /><em><Text id="8" value="However you connect." /></em></h2><Text id="9" as="p" value="Choose the way that works best for you." /></div><div className="contact-options__grid">{contacts.map((contact, index) => { const base = 10 + index * 4; return <article className="contact-card" key={contact.title}><span className={`contact-card__icon ${contact.icon === 'chat' ? 'contact-card__icon--whatsapp' : ''}`}><ContactIcon type={contact.icon} /></span><Text id={String(base)} as="h3" value={contact.title} /><Link id={String(base + 1)} className="contact-card__value" text={contact.value} href={contact.href} {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} /><Text id={String(base + 2)} as="p" value={contact.text} /><Link id={String(base + 3)} className="contact-card__action" text={contact.action} href={contact.href} {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} /></article>; })}</div></section>
+    <section className="section-shell contact-visit" aria-labelledby="visit-title"><div className="contact-visit__copy"><Text id="26" as="p" className="eyebrow" value="Find your way here" /><h2 id="visit-title"><Text id="27" value="Come discover" /><br /><em><Text id="28" value="our campus." /></em></h2><Text id="29" as="p" value="A welcoming place to learn, grow and belong. Get in touch with our team to arrange your visit." /><address><ContactIcon type="pin" /><span><strong>Chinmaya Vidyalaya</strong>{schoolAddress}</span></address><Link id="30" className="button button--primary" text="Get Directions →" href={directionsUrl} target="_blank" rel="noopener noreferrer" /></div><iframe title="Chinmaya Vidyalaya Kolazhy campus location" src={mapEmbedUrl} width="800" height="500" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" /></section>
+    <section className="section-shell contact-invitation"><div><Text id="31" as="p" className="eyebrow" value="Your child’s next chapter" /><h2><Text id="32" value="A brighter beginning" /><br /><Text id="33" value="starts here." /></h2><Text id="34" as="p" value="Talk to us about becoming part of the Chinmaya Vidyalaya family." /></div><EnquiryButton className="button button--primary">Enquire Now <span aria-hidden="true">➜</span></EnquiryButton></section>
   </main>;
 }

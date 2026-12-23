@@ -47,6 +47,14 @@ export async function deleteCbsePdfFromCloudinary(publicId) {
   return { publicId, deleted: result.result === 'ok', result: result.result };
 }
 
+export async function deleteAdmissionsPdfFromCloudinary(publicId) {
+  const folder = `${CLOUDINARY_FOLDERS['admissions-documents']}/`;
+  if (typeof publicId !== 'string' || !publicId.startsWith(folder) || !publicId.toLowerCase().endsWith('.pdf') || !isOwnedPublicId(publicId)) throw new Error('Refused to delete a PDF outside the Admissions Cloudinary folder.');
+  const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'raw', invalidate: true });
+  if (result.result !== 'ok' && result.result !== 'not found') throw new Error(`Cloudinary did not delete ${publicId}: ${result.result || 'unknown result'}`);
+  return { publicId, deleted: result.result === 'ok', result: result.result };
+}
+
 function getWebsiteAssetFromUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }

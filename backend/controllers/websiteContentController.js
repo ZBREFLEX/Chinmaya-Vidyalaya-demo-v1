@@ -2,11 +2,15 @@ import asyncHandler from '../utils/asyncHandler.js';
 import WebsiteContent from '../models/WebsiteContent.js';
 import Event from '../models/Event.js';
 import CampusStory from '../models/CampusStory.js';
-import { deleteCbsePdfFromCloudinary } from '../utils/cloudinaryDelete.js';
+import { deleteCbsePdfFromCloudinary, deleteAdmissionsPdfFromCloudinary } from '../utils/cloudinaryDelete.js';
 import { deleteWebsiteMediaByUrls, websiteMediaPublicIdFromUrl } from '../utils/cloudinaryDelete.js';
 
 const SINGLETON_KEY = 'main';
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isSafeHttpsUrl = value => {
+  try { const url = new URL(value); return url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password; }
+  catch { return false; }
+};
 const isImageContentId = id => id === 'hero_image' || id === 'kindergarten_image' || id === 'approach_image' || id === 'achievement_feature_image' || id === 'about_image' || id === 'about_principal_image' || id === 'footer_logo' || /^campus_gallery_(discover|play|create)$/.test(id) || /^event\.[a-zA-Z0-9:_-]+\.image$/.test(id) || /^about\.milestone\.\d+\.image$/.test(id) || /^about_staff_[a-zA-Z0-9_-]+_image$/.test(id) || /^about_uniform_[a-zA-Z0-9_-]+_image$/.test(id);
 const isRemovableHomeImageId = id => ['kindergarten_image', 'approach_image', 'achievement_feature_image', 'about_image', 'about_principal_image'].includes(id) || /^campus_gallery_(discover|play|create)$/.test(id) || /^about\.milestone\.\d+\.image$/.test(id) || /^about_staff_[a-zA-Z0-9_-]+_image$/.test(id) || /^about_uniform_[a-zA-Z0-9_-]+_image$/.test(id);
 const isEventPosterId = id => /^event\.[a-zA-Z0-9:_-]+\.image$/.test(id);
@@ -33,6 +37,16 @@ function validateContent(content) {
   if (!isPlainObject(content) || Object.keys(content).length > 5000) return 'Content must be an object with no more than 5000 elements.';
   for (const [id, value] of Object.entries(content)) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id)) return 'An element has an invalid identifier.';
+    if (id === 'social_links') {
+      const fields = ['facebook', 'instagram', 'youtube', 'linkedin'];
+      if (!isPlainObject(value) || Object.keys(value).length !== fields.length || fields.some(field => typeof value[field] !== 'string' || value[field].length > 500 || (value[field] && !isSafeHttpsUrl(value[field])))) return 'Social links must include valid HTTPS URLs for Facebook, Instagram, YouTube and LinkedIn.';
+      continue;
+    }
+    if (id === 'site_contact_details') {
+      const fields = ['email', 'whatsappNumber', 'schoolPhone'];
+      if (!isPlainObject(value) || Object.keys(value).some(field => !fields.includes(field)) || fields.some(field => typeof value[field] !== 'string' || !value[field].trim() || value[field].length > 100) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) || !/^\+?[0-9\s().-]{7,25}$/.test(value.whatsappNumber) || !/^\+?[0-9\s().-]{7,25}$/.test(value.schoolPhone)) return 'Contact details must include a valid email address and phone numbers.';
+      continue;
+    }
     if (id === 'hero_heading' || isVisualPageTextId(id) || isCampusLifeTextId(id)) {
       if (typeof value !== 'string' || value.length > (id === 'hero_heading' ? 300 : 10000)) return `Text for ${id} is invalid or too long.`;
       continue;
@@ -100,6 +114,16 @@ function validateContent(content) {
       };
       const keyFor = item => `${item.section}:${item.id}`;
       if (!Array.isArray(value) || value.length > 200 || value.some(item => !isValidDocument(item)) || new Set(value.map(keyFor)).size !== value.length) return 'CBSE documents must be a list of up to 200 records with safe URLs and valid details.';
+      continue;
+    }
+    if (id === 'admission_documents') {
+      const validDocument = item => isPlainObject(item) && Object.keys(item).every(field => ['id', 'title', 'description', 'url', 'fileName', 'publicId'].includes(field)) && typeof item.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(item.id) && typeof item.title === 'string' && item.title.trim().length > 0 && item.title.length <= 300 && typeof item.description === 'string' && item.description.length <= 1000 && typeof item.url === 'string' && item.url.length <= 2000 && typeof item.fileName === 'string' && item.fileName.length <= 300 && (item.publicId === undefined || (typeof item.publicId === 'string' && item.publicId.length <= 260 && (!item.publicId || /^chinmaya\/admissions-documents\/[a-zA-Z0-9_-]+\.pdf$/.test(item.publicId)))) && (!item.url || /^(https?:\/\/|\/[^/])/i.test(item.url));
+      if (!Array.isArray(value) || value.length > 50 || value.some(item => !validDocument(item)) || new Set(value.map(item => item.id)).size !== value.length) return 'Admission forms must contain up to 50 uniquely identified PDFs with safe URLs and valid titles.';
+      continue;
+    }
+    if (id === 'admission_prospectus') {
+      const item = value;
+      if (!isPlainObject(item) || Object.keys(item).some(field => !['id', 'title', 'description', 'url', 'fileName', 'publicId'].includes(field)) || item.id !== 'admission-prospectus' || typeof item.title !== 'string' || !item.title.trim() || item.title.length > 300 || typeof item.description !== 'string' || item.description.length > 1000 || typeof item.url !== 'string' || item.url.length > 2000 || typeof item.fileName !== 'string' || item.fileName.length > 300 || (item.publicId !== undefined && (typeof item.publicId !== 'string' || item.publicId.length > 260 || (item.publicId && !/^chinmaya\/admissions-documents\/[a-zA-Z0-9_-]+\.pdf$/.test(item.publicId)))) || (item.url && !/^(https?:\/\/|\/[^/])/i.test(item.url))) return 'The Admissions prospectus must have a title and a safe PDF URL.';
       continue;
     }
     if (id === 'campus_life_stories') {
@@ -183,12 +207,16 @@ export const saveWebsiteDraft = asyncHandler(async (req, res) => {
   for (const document of [...(existing?.published?.cbse_documents || []), ...(existing?.draft?.cbse_documents || [])]) {
     if (document.publicId && !nextPdfIds.has(document.publicId)) pendingDeletes.add(document.publicId);
   }
+  const nextAdmissionPdfIds = new Set((req.body.content.admission_documents || []).map(item => item.publicId).filter(Boolean));
+  if (req.body.content.admission_prospectus?.publicId) nextAdmissionPdfIds.add(req.body.content.admission_prospectus.publicId);
+  const admissionPdfPendingDeletes = new Set(existing?.admissionPdfPendingDeletes || []);
+  for (const item of [...(existing?.published?.admission_documents || []), ...(existing?.draft?.admission_documents || []), existing?.published?.admission_prospectus, existing?.draft?.admission_prospectus].filter(Boolean)) if (item.publicId && !nextAdmissionPdfIds.has(item.publicId)) admissionPdfPendingDeletes.add(item.publicId);
   const websiteMediaPendingDeletes = new Set(existing?.websiteMediaPendingDeletes || []);
   const nextWebsiteMediaUrls = new Set(websiteContentMediaUrls(req.body.content));
   for (const url of [...websiteContentMediaUrls(existing?.published), ...websiteContentMediaUrls(existing?.draft)]) if (!nextWebsiteMediaUrls.has(url)) websiteMediaPendingDeletes.add(url);
   const document = await WebsiteContent.findOneAndUpdate(
     { key: SINGLETON_KEY },
-    { $set: { draft: req.body.content, draftUpdatedAt: new Date(), draftUpdatedBy: req.admin._id, cbsePdfPendingDeletes: [...pendingDeletes], websiteMediaPendingDeletes: [...websiteMediaPendingDeletes] } },
+    { $set: { draft: req.body.content, draftUpdatedAt: new Date(), draftUpdatedBy: req.admin._id, cbsePdfPendingDeletes: [...pendingDeletes], admissionPdfPendingDeletes: [...admissionPdfPendingDeletes], websiteMediaPendingDeletes: [...websiteMediaPendingDeletes] } },
     { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true },
   );
   res.json({ success: true, message: 'Draft saved.', draft: document.draft, draftUpdatedAt: document.draftUpdatedAt });
@@ -260,6 +288,16 @@ export const publishWebsiteDraft = asyncHandler(async (req, res) => {
     catch (error) { console.error(`[CBSE PDF cleanup] ${publicId}: ${error.message}`); return { publicId, deleted: false }; }
   }));
   document.cbsePdfPendingDeletes = cleanup.filter(result => !result.deleted).map(result => result.publicId);
+  const retainedAdmissionPdfIds = new Set((nextPublished.admission_documents || []).map(item => item.publicId).filter(Boolean));
+  if (nextPublished.admission_prospectus?.publicId) retainedAdmissionPdfIds.add(nextPublished.admission_prospectus.publicId);
+  const admissionCandidates = new Set(document.admissionPdfPendingDeletes || []);
+  for (const item of document.published?.admission_documents || []) if (item.publicId && !retainedAdmissionPdfIds.has(item.publicId)) admissionCandidates.add(item.publicId);
+  if (document.published?.admission_prospectus?.publicId && !retainedAdmissionPdfIds.has(document.published.admission_prospectus.publicId)) admissionCandidates.add(document.published.admission_prospectus.publicId);
+  const admissionCleanup = await Promise.all([...admissionCandidates].filter(publicId => !retainedAdmissionPdfIds.has(publicId)).map(async publicId => {
+    try { await deleteAdmissionsPdfFromCloudinary(publicId); return { publicId, deleted: true }; }
+    catch (error) { console.error(`[Admissions PDF cleanup] ${publicId}: ${error.message}`); return { publicId, deleted: false }; }
+  }));
+  document.admissionPdfPendingDeletes = admissionCleanup.filter(item => !item.deleted).map(item => item.publicId);
   const retainedStoryImages = new Set(websiteContentMediaUrls(nextPublished));
   const publishedContentJson = JSON.stringify(nextPublished);
   const mediaPending = new Set(document.websiteMediaPendingDeletes || []);
@@ -272,5 +310,5 @@ export const publishWebsiteDraft = asyncHandler(async (req, res) => {
   const mediaCleanup = await deleteWebsiteMediaByUrls([...mediaPending].filter(url => !publishedContentJson.includes(url) && !retainedDatabaseAssets.has(websiteMediaPublicIdFromUrl(url))));
   document.websiteMediaPendingDeletes = [...new Set(mediaCleanup.filter(result => result.failed).map(result => result.url))];
   await document.save();
-  res.json({ success: true, message: 'Website changes published.', publishedAt: document.publishedAt, cbsePdfsDeleted: cleanup.filter(result => result.deleted).length, cloudinaryCleanupPending: document.cbsePdfPendingDeletes.length, campusPhotosDeleted: mediaCleanup.filter(result => result.deleted).length, campusPhotoCleanupPending: document.websiteMediaPendingDeletes.length });
+  res.json({ success: true, message: 'Website changes published.', publishedAt: document.publishedAt, cbsePdfsDeleted: cleanup.filter(result => result.deleted).length, cloudinaryCleanupPending: document.cbsePdfPendingDeletes.length, admissionPdfsDeleted: admissionCleanup.filter(result => result.deleted).length, admissionPdfCleanupPending: document.admissionPdfPendingDeletes.length, campusPhotosDeleted: mediaCleanup.filter(result => result.deleted).length, campusPhotoCleanupPending: document.websiteMediaPendingDeletes.length });
 });

@@ -1,4 +1,5 @@
 import { SOCIAL_PLATFORMS } from '../../config/social';
+import { useWebsiteValue } from '../../content/SiteContentContext';
 import './FloatingSocialBar.css';
 
 function SocialIcon({ id }) {
@@ -17,6 +18,8 @@ function SocialIcon({ id }) {
 }
 
 export default function FloatingSocialBar({ variant = 'floating' }) {
+  const savedLinks = useWebsiteValue('social_links', {});
+  const platforms = SOCIAL_PLATFORMS.map(platform => ({ ...platform, url: savedLinks[platform.id] ?? platform.url })).filter(platform => platform.url);
   const isInline = variant === 'footer' || variant === 'mobile-nav';
   const navClass = variant === 'footer'
     ? 'social-bar social-bar--footer'
@@ -25,7 +28,7 @@ export default function FloatingSocialBar({ variant = 'floating' }) {
       : 'floating-social-bar';
 
   return <nav className={navClass} aria-label="Social media links">
-    {SOCIAL_PLATFORMS.map(platform => <a
+    {platforms.map(platform => <a
       key={platform.id}
       href={platform.url || '#'}
       target="_blank"

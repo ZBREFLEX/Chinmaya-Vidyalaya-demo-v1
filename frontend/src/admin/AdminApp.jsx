@@ -14,6 +14,7 @@ import AdminIncampusPreview from './pages/AdminIncampusPreview';
 import AdminContactPreview from './pages/AdminContactPreview';
 import AdminAchievementsPreview from './pages/AdminAchievementsPreview';
 import AdminAdmissionsPreview from './pages/AdminAdmissionsPreview';
+import AdminSettings from './pages/AdminSettings';
 import PlaceholderPage from './pages/PlaceholderPage';
 import { LOGIN_PATH, adminLeafRoutes } from './adminNav';
 import './admin.css';
@@ -28,6 +29,7 @@ const PAGE_MAP = {
   '/admin/contact-preview': AdminContactPreview,
   '/admin/achievements-preview': AdminAchievementsPreview,
   '/admin/admissions-preview': AdminAdmissionsPreview,
+  '/admin/settings': AdminSettings,
 };
 
 const DefaultPlaceholder = ({ path }) => (

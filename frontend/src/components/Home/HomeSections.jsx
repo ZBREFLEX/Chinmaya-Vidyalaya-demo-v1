@@ -7,6 +7,7 @@ import soccer from '../../assets/images/soccer.jpg';
 import studentTrophy from '../../assets/images/student-trophy.jpg';
 import bharatanatyam from '../../assets/images/bharatanatyam.jpeg';
 import About from '../../pages/About/About';
+import { schoolEmail, whatsappNumber, schoolPhone } from '../../config/contact';
 import { SiteEditable, useWebsiteValue } from '../../content/SiteContentContext';
 import './HomeSections.css';
 
@@ -33,6 +34,7 @@ function FeatureIcon({ index }) {
 
 export default function HomeSections() {
   const [active, setActive] = useState(0);
+  const contactDetails = useWebsiteValue('site_contact_details', { email: schoolEmail, whatsappNumber, schoolPhone });
   const kindergartenHeading = useWebsiteValue('kindergarten_heading', 'Little steps.\nBig beginnings.');
   const kindergartenDescription = useWebsiteValue('kindergarten_description', 'Our Kindergarten (LKG & UKG) provides a warm, nurturing and joyful environment where children discover, explore and grow with confidence.');
   const kindergartenImage = useWebsiteValue('kindergarten_image', { src: kindergarten, alt: 'Kindergarten student with a backpack standing at the school entrance' });
@@ -59,7 +61,7 @@ export default function HomeSections() {
     <section className="home-section kindergarten" id="kindergarten" aria-labelledby="kindergarten-title">
       <div className="section-shell kindergarten__grid">
         <SiteEditable id="kindergarten_image" type="image" value={kindergartenImage}><img src={kindergartenImage.src || EMPTY_HOME_IMAGE} alt={kindergartenImage.alt || 'Select to add a Kindergarten photo.'} className="kindergarten__photo" width="853" height="1280" loading="lazy" /></SiteEditable>
-        <div className="section-copy"><p className="eyebrow">Kindergarten</p><SiteEditable id="kindergarten_heading" value={kindergartenHeading} renderValue={false}><h2 id="kindergarten-title">{kindergartenHeading.split('\n').map((line, index) => <span key={index}>{index === 1 ? <em>{line}</em> : line}{index < kindergartenHeading.split('\n').length - 1 && <br />}</span>)}</h2></SiteEditable><SiteEditable id="kindergarten_description" value={kindergartenDescription}><p>{kindergartenDescription}</p></SiteEditable><SiteEditable id="kindergarten_button" type="button" value={{ text: "Explore Kindergarten", href: "mailto:chinvidhya@gmail.com?subject=Kindergarten%20enquiry" }}><a className="button button--primary" href="mailto:chinvidhya@gmail.com?subject=Kindergarten%20enquiry">Explore Kindergarten <span aria-hidden="true">→</span></a></SiteEditable></div>
+        <div className="section-copy"><p className="eyebrow">Kindergarten</p><SiteEditable id="kindergarten_heading" value={kindergartenHeading} renderValue={false}><h2 id="kindergarten-title">{kindergartenHeading.split('\n').map((line, index) => <span key={index}>{index === 1 ? <em>{line}</em> : line}{index < kindergartenHeading.split('\n').length - 1 && <br />}</span>)}</h2></SiteEditable><SiteEditable id="kindergarten_description" value={kindergartenDescription}><p>{kindergartenDescription}</p></SiteEditable><a className="button button--primary" href={`mailto:${contactDetails.email}?subject=Kindergarten%20enquiry`}>Explore Kindergarten <span aria-hidden="true">→</span></a></div>
         <ul className="kindergarten__features">{features.map((feature, index) => <li key={feature}><span className="feature-icon"><FeatureIcon index={index} /></span><span>{feature}</span></li>)}</ul>
       </div>
     </section>

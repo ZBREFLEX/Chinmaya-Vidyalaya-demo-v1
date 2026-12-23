@@ -54,6 +54,61 @@
 .adm-user__meta small { font-size: .7rem; letter-spacing: .06em; }
 .adm-content { padding: 28px; width: 100%; max-width: 1200px; }
 .adm-content--site-preview { max-width: none; padding: 0; }
+.adm-social-settings { margin-top: 22px; }
+.adm-activity-list { display: grid; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; }
+.adm-activity-list li { display: flex; gap: 11px; padding: 13px 0; border-top: 1px solid #e7eef2; }
+.adm-activity-list__mark { display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #eaf7fb; color: #14758d; }
+.adm-activity-list__mark .adm-icon { width: 17px; height: 17px; }
+.adm-activity-list li > div { min-width: 0; display: grid; gap: 3px; }
+.adm-activity-list li p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; color: #526674; font-size: .8rem; }
+.adm-activity-list li p strong { color: var(--adm-ink); }
+.adm-activity-list__item { overflow: hidden; color: #3c596a; font-size: .79rem; text-overflow: ellipsis; white-space: nowrap; }
+.adm-activity-list li small { color: #78909e; font-size: .7rem; }
+.adm-activity-error { padding: 12px; border-radius: 9px; background: #fff2f0; color: #a33b3b; font-size: .8rem; }
+.adm-settings-page { display: grid; gap: 20px; }
+.adm-settings-intro > span { color: var(--adm-accent); font-size: .68rem; font-weight: 700; letter-spacing: .16em; }
+.adm-settings-intro h2 { margin: 5px 0; color: var(--adm-ink); font-size: 1.65rem; }
+.adm-settings-intro p { margin: 0; color: #6d8290; font-size: .88rem; }
+.adm-settings-card { padding: 22px; }
+.adm-settings-card__heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.adm-settings-card__heading > div { display: flex; align-items: flex-start; gap: 12px; }
+.adm-settings-card__heading h3 { margin: 1px 0 5px; color: var(--adm-ink); }
+.adm-settings-card__heading p { margin: 0; color: #718591; font-size: .79rem; line-height: 1.5; }
+.adm-settings-card__icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: #eaf7fb; color: #14758d; font-size: 1.2rem; }
+.adm-settings-badge { padding: 6px 9px; border-radius: 999px; background: #eff8f7; color: #277867; font-size: .68rem; font-weight: 650; white-space: nowrap; }
+.adm-settings-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 18px; }
+.adm-settings-fields label, .adm-settings-password label { display: grid; gap: 7px; color: var(--adm-ink); font-size: .78rem; font-weight: 650; }
+.adm-settings-fields input, .adm-settings-password input { width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd9e0; border-radius: 9px; background: #fff; color: var(--adm-ink); font: inherit; font-size: .84rem; }
+.adm-settings-fields input:focus, .adm-settings-password input:focus { outline: 2px solid #42b6d733; border-color: #42b6d7; }
+.adm-settings-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 15px; border-top: 1px solid #e7eef2; }
+.adm-settings-card__footer small, .adm-settings-password small { color: #718591; font-size: .72rem; }
+.adm-settings-card__footer > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-settings-message { margin: 12px 0 0; color: #14758d; font-size: .8rem; }
+.adm-settings-message.is-error { color: #a33b3b; }
+.adm-settings-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+.adm-settings-account { display: grid; gap: 0; margin: 18px 0 0; }
+.adm-settings-account > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid #e7eef2; font-size: .8rem; }
+.adm-settings-account dt { color: #718591; }
+.adm-settings-account dd { margin: 0; color: var(--adm-ink); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+.adm-settings-password { display: grid; gap: 13px; margin-top: 18px; }
+.adm-settings-password small { font-weight: 400; }
+.adm-settings-password .adm-btn { justify-self: start; }
+@media (max-width: 850px) { .adm-settings-fields { grid-template-columns: 1fr; } .adm-settings-grid { grid-template-columns: 1fr; } }
+@media (max-width: 580px) { .adm-settings-card { padding: 17px; } .adm-settings-card__footer { align-items: flex-start; flex-direction: column; } .adm-settings-card__footer > div { width: 100%; } }
+.adm-social-settings__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.adm-social-settings__heading h3 { margin-bottom: 5px; }
+.adm-social-settings__heading p { margin: 0; color: #6d8290; font-size: .84rem; }
+.adm-social-settings__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-social-settings__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0 12px; }
+.adm-social-settings__fields label { display: grid; gap: 7px; color: var(--adm-ink); font-size: .82rem; font-weight: 600; }
+.adm-social-settings__fields label > span { display: flex; align-items: center; gap: 9px; }
+.adm-social-settings__fields i { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--platform-color) 12%, white); color: var(--platform-color); font-size: .74rem; font-style: normal; font-weight: 700; }
+.adm-social-settings__fields input { min-width: 0; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cbd9e0; border-radius: 9px; background: #fff; color: var(--adm-ink); font: inherit; font-size: .83rem; }
+.adm-social-settings__fields input:focus { outline: 2px solid #42b6d733; border-color: #42b6d7; }
+.adm-social-settings__message { margin: 14px 0 0; color: #14758d; font-size: .82rem; }
+.adm-social-settings__message.is-error { color: #a33b3b; }
+.adm-social-settings > small { display: block; margin-top: 12px; color: #748995; font-size: .74rem; }
+@media (max-width: 700px) { .adm-social-settings__heading { flex-direction: column; } .adm-social-settings__fields { grid-template-columns: 1fr; } }
 .adm-site-preview__selector { position: sticky; top: 68px; z-index: 19; display: flex; gap: 8px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #dce5eb; }
 .adm-site-preview__selector button { padding: 8px 14px; border: 1px solid #dce5eb; border-radius: 7px; background: #fff; color: #143449; font: inherit; cursor: pointer; }
 .adm-site-preview__selector button[aria-pressed="true"] { background: #143449; border-color: #143449; color: #fff; }

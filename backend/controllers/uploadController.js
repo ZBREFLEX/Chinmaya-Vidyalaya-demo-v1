@@ -58,6 +58,18 @@ export const uploadCbsePdf = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, message: 'CBSE PDF uploaded successfully.', pdf });
 });
 
+export const uploadAdmissionPdf = asyncHandler(async (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: 'Choose an admission PDF to upload.' });
+  const pdf = await uploadPdfToCloudinary(req.file.buffer, req.file.originalname, 'admissions-documents');
+  const website = await WebsiteContent.findOneAndUpdate(
+    { key: 'main' },
+    { $addToSet: { admissionPdfPendingDeletes: pdf.publicId } },
+    { upsert: true, setDefaultsOnInsert: true },
+  );
+  if (!website) throw new Error('Could not register the uploaded admission PDF for cleanup tracking.');
+  res.status(201).json({ success: true, message: 'Admission PDF uploaded successfully.', pdf });
+});
+
 export const deleteWebsiteMedia = asyncHandler(async (req, res) => {
   const urls = req.body?.urls;
   if (!Array.isArray(urls) || urls.length > 30 || urls.some(url => typeof url !== 'string' || url.length > 2000)) {

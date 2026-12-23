@@ -38,7 +38,7 @@ export default function AdminLayout({ children }) {
       <AdminSidebar open={menuOpen} collapsed={sidebarCollapsed} onClose={closeMenu} onLogout={handleLogout} />
       <div className="adm-main">
         <AdminNavbar menuOpen={menuOpen} collapsed={sidebarCollapsed} onMenu={toggleSidebar} />
-        <main id="admin-main" className={`adm-content${['/admin/website-preview', '/admin/academics-preview', '/admin/cbse-preview', '/admin/campus-life-preview', '/admin/incampus-preview', '/admin/achievements-preview', '/admin/admissions-preview'].includes(path) ? ' adm-content--site-preview' : ''}`}>{children}</main>
+        <main id="admin-main" className={`adm-content${['/admin/website-preview', '/admin/academics-preview', '/admin/cbse-preview', '/admin/campus-life-preview', '/admin/incampus-preview', '/admin/achievements-preview', '/admin/admissions-preview', '/admin/contact-preview'].includes(path) ? ' adm-content--site-preview' : ''}`}>{children}</main>
       </div>
     </div>
   );

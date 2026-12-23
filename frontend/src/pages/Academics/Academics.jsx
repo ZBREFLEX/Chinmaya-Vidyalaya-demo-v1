@@ -104,6 +104,7 @@ function ResourceEditor({ rows, onChange, onAdd, focusId }) {
 }
 
 export default function Academics({ embeddedPreview = false, combinationsEditMode = false, resourcesEditMode = false, resultsEditMode = false, combinationFocusId = '', resourceFocusId = '', resultFocusId = '', onAddCombination, onAddResource, onAddResult }) {
+  const contactDetails = useWebsiteValue('site_contact_details', { email: '', whatsappNumber, schoolPhone: '' });
   const savedCombinations = useWebsiteValue('academic_combinations', content.combinations);
   const savedResources = useWebsiteValue('academic_resources', content.resources);
   const savedResults = useWebsiteValue('academic_results', content.results);
@@ -223,7 +224,7 @@ export default function Academics({ embeddedPreview = false, combinationsEditMod
   const papers = resourceRecords.filter(r => r.title && r.url && (!state.class || r.class === state.class) && (!state.paperStream || r.stream === state.paperStream));
   const results = resultRecords.filter(r => r.category === state.category && (!state.year || r.year === state.year) && r.name.toLowerCase().includes(state.name.trim().toLowerCase()));
   const years = [...new Set(resultRecords.filter(r => r.category === state.category && r.year).map(r => r.year))];
-  const enquiryUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello Chinmaya Vidyalaya, I would like to enquire about senior secondary subject choices in the ${state.stream} stream. Please share the current combinations and admission process. Thank you.`)}`;
+  const enquiryUrl = `https://wa.me/${contactDetails.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello Chinmaya Vidyalaya, I would like to enquire about senior secondary subject choices in the ${state.stream} stream. Please share the current combinations and admission process. Thank you.`)}`;
 
   return <main id="main" className="academics-page" ref={root} tabIndex={-1}>
     <header className="academic-opening academic-shell">
