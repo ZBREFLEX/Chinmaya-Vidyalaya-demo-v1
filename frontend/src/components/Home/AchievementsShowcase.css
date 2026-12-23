@@ -4,9 +4,11 @@
 .home-achievements__header .eyebrow{margin:0 0 8px;color:var(--color-action);font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 .home-achievements__header h2{margin:0;color:var(--color-heading);font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.2rem,4.4vw,3.65rem);font-weight:500;letter-spacing:-.045em}
 .home-achievements__header>p:last-child{margin:8px 0 0;color:var(--color-text);font-size:1rem;line-height:1.6}
+.home-achievements__stage{position:relative;width:min(100%,1160px);margin:auto}
 .home-achievements__stage{position:relative;width:min(100%,1220px);margin:auto}
 
 /* Dark navy editorial spotlight card */
+.home-achievement{position:relative;display:grid;grid-template-columns:54px minmax(0,1.02fr) minmax(340px,1.15fr);min-width:0;overflow:hidden;border:1px solid #2b4568;border-radius:24px;background:linear-gradient(135deg,#172b47 0%,#101d35 55%,#1b1938 100%);box-shadow:0 28px 68px #0d1a2f3d;animation:achievement-slide-in .45s cubic-bezier(.2,.75,.25,1) both}
 .home-achievement{position:relative;display:grid;grid-template-columns:54px minmax(0,1.25fr) minmax(320px,1fr);min-width:0;overflow:hidden;border:1px solid #2b4568;border-radius:24px;background:linear-gradient(135deg,#172b47 0%,#101d35 55%,#1b1938 100%);box-shadow:0 28px 68px #0d1a2f3d;animation:achievement-slide-in .45s cubic-bezier(.2,.75,.25,1) both}
 
 /* Left vertical rail */
@@ -14,11 +16,14 @@
 .home-achievement__rail span{writing-mode:vertical-rl;transform:rotate(180deg);color:#9fb4cc;font-size:.76rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;white-space:nowrap}
 
 /* Center-left media showcase */
+.home-achievement__media-pane{position:relative;display:flex;align-items:center;justify-content:center;padding:28px 26px 28px 54px;background:linear-gradient(125deg,#1b3252 0%,#132541 62%,#24293d 100%);overflow:hidden}
 .home-achievement__media-pane{position:relative;display:flex;align-items:center;justify-content:center;padding:20px 20px 20px 44px;background:linear-gradient(125deg,#1b3252 0%,#132541 62%,#24293d 100%);overflow:hidden}
 .home-achievement__media-pane:before{position:absolute;inset:0;background:radial-gradient(circle at 60% 30%,#f5b9421c 0%,transparent 65%);pointer-events:none;content:""}
 .home-achievement__number{position:absolute;top:22px;left:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;margin:0;line-height:1;font-variant-numeric:tabular-nums}
 .home-achievement__number strong{color:#fff;font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
 .home-achievement__number span{margin-top:4px;color:#8fa6c2;font-size:.74rem;font-weight:600;letter-spacing:.06em}
+.home-achievement__visual{position:relative;z-index:1;width:100%;max-width:460px;border:1px solid #f5b9426e;border-radius:18px;background:#0e1b2e;box-shadow:0 18px 42px #00000059,0 0 28px #f5b94224;overflow:hidden}
+.home-achievement__visual img{display:block;width:100%;height:auto;max-height:410px;object-fit:contain;background:#fff}
 .home-achievement__visual{position:relative;z-index:1;width:100%;max-width:560px;border:1px solid #f5b9426e;border-radius:18px;background:#0e1b2e;box-shadow:0 18px 42px #00000059,0 0 28px #f5b94224;overflow:hidden}
 .home-achievement__visual img{display:block;width:100%;height:auto;max-height:492px;object-fit:contain;background:#fff}
 
@@ -39,6 +44,7 @@
 .home-achievement__body h3{margin:0;color:#fff;font-family:'Segoe UI',Arial,sans-serif;font-size:clamp(1.65rem,2.65vw,2.55rem);font-weight:800;line-height:1.08;letter-spacing:-.02em;text-transform:uppercase}
 .home-achievement__body h3 span{color:#f5b942}
 .home-achievement__badge{display:inline-block;margin:16px 0 0;padding:7px 15px;border:1px solid #f5b94266;border-radius:999px;background:#f5b9421a;color:#f7c966;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.home-achievement__quote{margin:20px 0 0;padding-left:14px;border-left:2px solid #ffffff38;color:#b8c9dc;font-size:.92rem;font-style:italic;line-height:1.55}
 
 /* Bottom controls bar */
 .home-achievement__controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;border-top:1px solid #ffffff1c}
@@ -63,9 +69,13 @@
   .home-achievement{grid-template-columns:1fr;border-radius:20px}
   .home-achievement__rail{border-right:0;border-bottom:1px solid #ffffff14;padding:12px 20px;justify-content:flex-start}
   .home-achievement__rail span{writing-mode:horizontal-tb;transform:none;letter-spacing:.18em}
+  .home-achievement__media-pane{padding:20px 20px 22px}
+  .home-achievement__number{top:16px;left:20px;flex-direction:row;align-items:baseline;gap:6px}
   .home-achievement__media-pane{padding:16px 16px 18px}
   .home-achievement__number{top:14px;left:16px;flex-direction:row;align-items:baseline;gap:6px}
   .home-achievement__number strong{font-size:1.3rem}
+  .home-achievement__visual{margin-top:28px;max-width:520px}
+  .home-achievement__visual img{max-height:360px}
   .home-achievement__visual{margin-top:26px;max-width:620px}
   .home-achievement__visual img{max-height:432px}
   .home-achievement__caption{padding:22px 20px 24px;gap:18px}
@@ -78,13 +88,16 @@
   .home-achievements__header{margin-bottom:20px}
   .home-achievements__header>p:last-child{font-size:.92rem}
   .home-achievement{border-radius:18px}
+  .home-achievement__media-pane{padding:16px}
   .home-achievement__media-pane{padding:12px}
   .home-achievement__visual{margin-top:26px;border-radius:14px}
+  .home-achievement__visual img{max-height:300px}
   .home-achievement__visual img{max-height:360px}
   .home-achievement__caption{padding:18px 16px 20px;gap:16px}
   .home-achievement__kicker{font-size:.6rem;padding:5px 11px}
   .home-achievement__body h3{font-size:1.45rem}
   .home-achievement__badge{font-size:.68rem;padding:6px 12px}
+  .home-achievement__quote{font-size:.85rem;margin-top:14px}
   .home-achievement__controls{flex-wrap:wrap;padding-top:16px}
   .home-achievements__cta{min-height:42px;padding:0 18px;font-size:.82rem}
   .home-achievements__arrow{width:38px;height:38px;font-size:1rem}

@@ -103,6 +103,9 @@ export default function AchievementsShowcase({ achievementImageUploader, onAchie
                 {titleAccent && <><br /><span>{titleAccent}</span></>}
               </h3>
               {slide.detail && <p className="home-achievement__badge">{slide.detail}</p>}
+              <blockquote className="home-achievement__quote">
+                “A proud milestone celebrating the dedication, teamwork, and spirit of our students at Chinmaya Vidyalaya.”
+              </blockquote>
             </div>
             <div className="home-achievement__controls">
               <a className="home-achievements__cta" href="/achievements">Explore All Achievements <span aria-hidden="true">→</span></a>
