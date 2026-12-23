@@ -155,7 +155,7 @@ export default function ImageUploader({ images = [], onChange, module, maxImages
             <>
               <span className="adm-upload-zone__icon" aria-hidden="true">📁</span>
               <span className="adm-upload-zone__label">Click or drag images here</span>
-              <span className="adm-upload-zone__hint">JPG, PNG, WEBP · max {MAX_MB} MB each</span>
+              <span className="adm-upload-zone__hint">JPG and PNG convert to WebP automatically · max {MAX_MB} MB each</span>
             </>
           )}
         </div>

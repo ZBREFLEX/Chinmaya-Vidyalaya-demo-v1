@@ -1,4 +1,5 @@
 import { API_BASE, API_CONFIG_ERROR } from '../../services/apiConfig';
+import { prepareImageForUpload } from '../utils/prepareImageForUpload';
 
 // Temporary strategy: bearer JWT kept in sessionStorage (cleared when the tab closes).
 // Cross-site HttpOnly cookies (Vercel -> Render) need SameSite=None + CSRF handling, so they are deferred.
@@ -72,14 +73,16 @@ export const adminApi = {
   changePassword: (currentPassword, newPassword) => request('/auth/admin/password', { method: 'PUT', body: { currentPassword, newPassword }, auth: true }),
 
   // Image upload
-  uploadImage: (file, module) => {
+  uploadImage: async (file, module) => {
+    const preparedFile = await prepareImageForUpload(file);
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('image', preparedFile);
     return upload(`/admin/uploads/images?module=${encodeURIComponent(module)}`, fd);
   },
-  uploadWebsiteMedia: (file, purpose) => {
+  uploadWebsiteMedia: async (file, purpose) => {
+    const preparedFile = file?.type?.startsWith('image/') ? await prepareImageForUpload(file) : file;
     const fd = new FormData();
-    fd.append('media', file);
+    fd.append('media', preparedFile);
     if (purpose) fd.append('purpose', purpose);
     return upload('/admin/uploads/media', fd);
   },
