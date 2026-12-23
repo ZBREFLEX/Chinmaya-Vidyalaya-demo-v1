@@ -1,0 +1,15 @@
+{
+  "name": "chinmaya-vidyalaya-deploy",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace backend",
+    "dev": "npm run dev --workspace backend"
+  }
+}
